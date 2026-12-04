@@ -27,7 +27,7 @@ export function TerminalChrome({
     <div
       role="img"
       aria-label={ariaLabel}
-      className={`relative rounded-2xl border border-zinc-800 bg-zinc-900 overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.5)] flex flex-col ${className}`}
+      className={`relative rounded-card border border-zinc-700/80 bg-zinc-900 overflow-hidden shadow-[4px_4px_0_#27272a] flex flex-col ${className}`}
     >
       <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800 bg-zinc-900 shrink-0">
         <div className="flex items-center gap-1.5">
