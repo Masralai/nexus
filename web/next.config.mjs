@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  outputFileTracingRoot: "/home/devdeep/Documents/nexus/landing",
+  turbopack: {
+    root: import.meta.dirname,
+  },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "cdn.simpleicons.org" }],
   },
