@@ -27,3 +27,16 @@ jobs:
       - run: bun install
       # Tier 1: deterministic replay of the pinned fixture. No API key, no network.
       - run: bun test src/parity
+
+  # Deterministic agent evals: rubric-graded tool use, refusals, and step budgets.
+  # No API key, no network — the provider transcript is scripted, so this gates
+  # every pull request in about a second.
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install
+      - run: bun run eval

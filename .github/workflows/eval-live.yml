@@ -1,0 +1,62 @@
+name: eval-live
+# Tier 2 live evals: real provider, N runs per task, gated on pass rate.
+# Never runs on pull requests — it needs a provider key and is statistically
+# noisy. Trigger it manually before a release, or on a schedule.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Model id"
+        required: false
+        default: "gemini-2.5-flash"
+      preset:
+        description: "Preset id (must match the secret below)"
+        required: false
+        default: "gemini"
+      runs:
+        description: "Runs per task"
+        required: false
+        default: "3"
+      threshold:
+        description: "Pass rate required per task"
+        required: false
+        default: "0.6"
+  schedule:
+    # Weekly, Monday 06:00 UTC. Nightly would burn quota for no extra signal.
+    - cron: "0 6 * * 1"
+
+concurrency:
+  group: eval-live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    # A live suite can legitimately take several minutes; cap it so a hung
+    # provider fails the job instead of burning the runner for an hour.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install
+      - name: Run live evals
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          bun run eval:live \
+            --model "${{ inputs.model || 'gemini-2.5-flash' }}" \
+            --preset "${{ inputs.preset || 'gemini' }}" \
+            --runs "${{ inputs.runs || '3' }}" \
+            --threshold "${{ inputs.threshold || '0.6' }}"
+      - name: Upload report
+        if: always()
+        run: bun run eval:live --json > eval-live.json || true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-live-report
+          path: eval-live.json

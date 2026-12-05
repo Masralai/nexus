@@ -443,6 +443,36 @@ bun scripts/parity-record.ts /tmp/export.json --exit-code 0 > fixtures/parity/re
 
 The comparator, command runner and export mapper live in `src/parity/harness.ts`, `scripts/parity.ts` and `src/parity/session-export.ts`. Tier 2 (live models) is release-only and never runs in pull-request CI.
 
+### Agent evals
+
+Two tiers measure agent behaviour, both grading rubrics rather than "the run finished".
+
+**Tier 1 — deterministic, runs in PR CI.** `fixtures/eval/tasks.json` holds 27 tasks, each pairing a scripted provider transcript with machine-checkable assertions: which tools were used, which were refused, what was said, and how many steps it took. No API key, no network, about a second.
+
+```bash
+bun run eval                      # all tasks
+bun run eval --task read-single-file
+bun run eval --json               # machine-readable report
+```
+
+**Tier 2 — live models, release-only.** The same tasks against a real provider, relaxed so a model may take a different valid route (`src/eval/relax.ts`), repeated N times and gated on pass rate rather than a single sample.
+
+```bash
+bun run eval:live --model gemini-2.5-flash --preset gemini --runs 3
+bun run eval:live --threshold 0.8 --runs 5 --json
+```
+
+Relaxation is deliberately conservative: exact tool sequences become set membership, step budgets gain slack, and `refused` becomes `forbiddenTools` — a live agent that never attempts a forbidden tool is behaving *better* than one that attempts and is blocked. Safety assertions are never relaxed.
+
+| | Tier 1 | Tier 2 |
+|---|---|---|
+| provider | scripted transcript | real |
+| runs | 1 | 3 by default |
+| gate | every task | task pass rate ≥ threshold |
+| CI | every pull request | `workflow_dispatch` / weekly |
+
+`eval-live.yml` runs Tier 2 manually or weekly, never on pull requests — live results are statistical, and a suite that flakes trains people to ignore it.
+
 ## Troubleshooting
 
 **`not connected — run /key`**
