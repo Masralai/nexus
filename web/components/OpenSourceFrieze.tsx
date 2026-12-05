@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { LINKS, LICENSE, WHY_OPEN } from "@/lib/content";
+import { LINKS, WHY_OPEN } from "@/lib/content";
 import { LaurelWreath, MeanderFrame, MeanderStrip } from "./ornaments";
 import { Magnetic } from "./controls";
 
@@ -108,10 +108,8 @@ export function OpenSourceFrieze() {
 
           <div className="mt-9 max-w-[56ch]">
             <p className="lede text-[#f4ede0]/70">
-              Nexus is free and open source under{" "}
-              <span className="mono whitespace-nowrap text-[#e0a526]">{LICENSE}</span>. There
-              are no tiers, no accounts, and no upsell. You pay only your own model
-              provider for usage.
+              Nexus is free and open source. There are no tiers, no accounts, and no
+              upsell. You pay only your own model provider for usage.
             </p>
           </div>
 
@@ -158,26 +156,6 @@ export function OpenSourceFrieze() {
               No lock-in
             </h3>
             <p className="mt-3 text-[14.5px] leading-relaxed text-[#f4ede0]/70">{WHY_OPEN[1]}</p>
-          </div>
-        </div>
-
-        {/* contributors strip — deliberate placeholder, no fake people */}
-        <div className="mx-auto mt-10 flex max-w-[820px] flex-wrap items-center justify-between gap-4 border-t border-[rgba(244,237,224,0.1)] pt-6">
-          <p className="font-[family-name:var(--font-mono)] text-[10.5px] uppercase tracking-[0.2em] text-[#f4ede0]/60">
-            Contributors
-          </p>
-          <div className="flex items-center gap-2">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <span
-                key={i}
-                className="grid h-9 w-9 place-items-center rounded-full border border-[rgba(224,165,38,0.3)] font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-widest text-[#f4ede0]/60"
-              >
-                —
-              </span>
-            ))}
-            <span className="ml-2 font-[family-name:var(--font-mono)] text-[10px] text-[#f4ede0]/60">
-              {"{{TODO: contributor avatars / count}}"}
-            </span>
           </div>
         </div>
 

@@ -1,8 +1,7 @@
 /**
  * Single source of truth for every string and placeholder on the page.
  *
- * Placeholders are intentional. Replace each {{TODO: ...}} with real content.
- * {{LICENSE}}, {{REPO_URL}} and {{INSTALL_URL}} are also unwired on purpose.
+ * {{REPO_URL}} and {{INSTALL_URL}} are unwired on purpose.
  */
 
 export const SITE = {
@@ -11,7 +10,7 @@ export const SITE = {
   sub: "Nexus is a free, open-source CLI harness that runs on your keys, on your machine.",
 };
 
-// {{TODO: point these at the real destinations}}
+// Point these at the real destinations when the repository is public.
 export const LINKS = {
   repo: "https://github.com/masralai/nexus",
   install: "https://raw.githubusercontent.com/masralai/nexus/main/scripts/install.sh",
@@ -19,10 +18,7 @@ export const LINKS = {
   docs: "https://github.com/masralai/nexus/blob/main/README.md",
   issues: "https://github.com/masralai/nexus/issues",
   community: "https://github.com/masralai/nexus/discussions",
-  license: "https://github.com/masralai/nexus/blob/main/LICENSE",
 };
-
-export const LICENSE = "MIT"; // {{TODO: confirm license}}
 
 export type InstallTab = {
   id: "macos" | "linux" | "windows";
@@ -96,7 +92,7 @@ export const FEATURES: Feature[] = [
     number: "IV",
     verb: "Delegate",
     title: "Sub-Agents",
-    body: "Dispatch parallel research agents, background jobs, and isolated git worktrees. Work fans out, results come back to the same session. {{TODO: confirm sub-agent limits}}",
+    body: "Dispatch parallel research agents, background jobs, and isolated git worktrees. Each sub-agent runs read-only, caps at 15 steps, and nests up to 3 levels deep.",
     art: "delegate",
   },
   {
@@ -132,15 +128,11 @@ export const FAQ: Faq[] = [
   },
   {
     q: "Is Nexus really free?",
-    a: `Yes. Nexus is free and open source under ${LICENSE}. You only pay your own model provider for usage. There are no tiers, plans, or accounts.`,
-  },
-  {
-    q: "How can I contribute?",
-    a: "Open an issue, comment on one, or send a pull request. The repository and contribution guide are public. {{TODO: link CONTRIBUTING.md}}",
+    a: "Yes. Nexus is free and open source. You only pay your own model provider for usage. There are no tiers, plans, or accounts.",
   },
   {
     q: "How do I update?",
-    a: "Re-run the install command for your platform. It replaces the binary in place. {{TODO: confirm upgrade/self-update behavior}}",
+    a: "Re-run the install command for your platform. It pulls the latest release and replaces the binary in place.",
   },
 ];
 

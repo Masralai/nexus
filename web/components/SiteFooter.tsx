@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { LINKS, LICENSE } from "@/lib/content";
+import { LINKS } from "@/lib/content";
 
 function GhostWordmark() {
   const wrap = useRef<HTMLDivElement>(null);
@@ -86,7 +86,6 @@ const FOOT_LINKS = [
   { label: "Docs", href: LINKS.docs },
   { label: "GitHub", href: LINKS.repo },
   { label: "Issues", href: LINKS.issues },
-  { label: "License", href: LINKS.license },
   { label: "Community", href: LINKS.community },
 ];
 
@@ -120,11 +119,7 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="flex flex-col gap-3 border-b border-[rgba(244,237,224,0.1)] py-6 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[#f4ede0]/60 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            License · <span className="text-[#e0a526]">{LICENSE}</span>{" "}
-            <span className="text-[#f4ede0]/60">{"{{TODO: confirm license}}"}</span>
-          </p>
+        <div className="flex flex-col gap-3 border-b border-[rgba(244,237,224,0.1)] py-6 text-center font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[#f4ede0]/60">
           <p>No analytics. No trackers. No accounts.</p>
         </div>
       </div>
