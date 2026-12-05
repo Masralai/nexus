@@ -9,7 +9,8 @@
       "powershell",
       "Shell(npx tsc --noEmit -p tsconfig.json)",
       "Shell(npx next dev --port 4321)",
-      "Shell(:PLAYWRIGHT_BROWSERS_PATH:*)"
+      "Shell(:PLAYWRIGHT_BROWSERS_PATH:*)",
+      "agent_output"
     ],
     "deny": [],
     "defaultMode": "default"
