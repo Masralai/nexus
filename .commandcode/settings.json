@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(node --version)",
+      "Shell(npm:*)",
+      "Shell(if:*)",
+      "Shell(Test-Path:*)",
+      "Shell({:*)",
+      "powershell",
+      "Shell(npx tsc --noEmit -p tsconfig.json)",
+      "Shell(npx next dev --port 4321)",
+      "Shell(:PLAYWRIGHT_BROWSERS_PATH:*)"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}
