@@ -20,7 +20,7 @@
 
 *One binary. Any provider. Durable sessions in SQLite.*
 
-[Overview](#overview) • [Quick start](#quick-start) • [Installation](#installation) • [Usage](#usage) • [Configuration](#configuration) • [Architecture](#architecture) • [Troubleshooting](#troubleshooting)
+[Overview](#overview) • [Quick start](#quick-start) • [Installation](#installation) • [Usage](#usage) • [Configuration](#configuration) • [Architecture](#architecture) • [Tools](#tools) • [Troubleshooting](#troubleshooting)
 
 </div>
 
@@ -30,23 +30,24 @@
 
 Nexus is a BYOK agent harness that runs **Turns** against a **Provider** with an optional workspace **Tool** layer and durable **Sessions**. It is not a hosted platform — your terminal is the interface, your keys stay local, and sessions live in a local SQLite database with typed message parts.
 
-Use it as an interactive shell for day-to-day coding or as a headless one-shot runner in CI. The same **Turn launcher** powers both (`src/cli/launch.ts:27`).
+Use it as an interactive shell for day-to-day coding or as a headless one-shot runner in CI. The same **Turn launcher** powers both (`src/cli/launch.ts`).
 
 > [!TIP]
-> No account required. Credentials live in `~/.nexus/credentials.json` and env vars always win over the file (`src/cli/config.ts:86`).
+> No account required. Credentials live in `~/.nexus/credentials.json` and env vars always win over the file (`src/cli/credentials.ts`).
 
 ## Features
 
-- **Model-agnostic** — Anthropic, OpenAI, Gemini, OpenRouter, Groq, DeepSeek, xAI, Mistral, Cohere, Ollama via one config (`src/providers/presets.ts`)
+- **Model-agnostic** — Anthropic, OpenAI (Chat Completions and Responses), Google Gemini, Azure OpenAI, OpenRouter, Groq, DeepSeek, xAI, Mistral, Cohere, Command Code, and local Ollama, plus any OpenAI-compatible endpoint via a custom base URL (`src/providers/presets.ts`)
 - **Two agent modes** — `plan` (read-only, auto-allowed) and `build` (full tools with approval)
-- **Permission gate** — readonly tools and safe read-only `bash` commands inside the session cwd are auto-allowed by default; mutating/ambiguous `bash` and paths outside cwd ask (`src/engine/permission.ts`)
-- **Six focused tools** — `read`, `write`, `edit`, `bash`, `list`, `glob`, `grep`, plus patch, snapshots, jobs, LSP, sub-agents, and git worktrees (`src/tools/index.ts`)
+- **Permission gate** — readonly tools and safe read-only `bash` commands inside the session cwd are auto-allowed by default; mutating/ambiguous `bash` and paths outside cwd ask, and every decision is auditable per Session (`src/engine/permission.ts`)
+- **28 built-in tools** — file ops, search, patching, undo/snapshots, todos, LSP navigation, MCP, background jobs, git worktrees, web fetch/search, and sub-agents (`src/tools/index.ts`)
 - **Durable sessions** — SQLite at `~/.nexus/nexus.db` with typed parts, revert/fork, JSON/Markdown export and import, and a one-time legacy JSONL migration (`src/engine/sqlite.ts`, `nexus migrate`)
+- **Local HTTP API and SDK** — `nexus serve` exposes a typed `/api/...` surface with SSE event streams, WebSocket PTYs, and a generated `NexusClient` SDK that mirrors the route contract (`src/server/contract.ts`, `src/sdk/generated.ts`)
 - **Real prompt architecture** — policy and environment in the provider system channel, layered `AGENTS.md` discovery, per-tool truncation, pairing-safe compaction, and generated Session titles (`src/engine/prompt.ts`, `src/engine/instructions.ts`, `src/engine/compact.ts`, `src/engine/title.ts`)
 - **Steering and accounting** — input typed during a Turn is queued and applied at the next provider boundary; every Session exposes token, cache and cost counters plus its effective catalog entry
-- **Skills** — reusable instruction packs from `.agents/skills` injected into context (`src/skills/index.ts:87`)
+- **Skills** — reusable instruction packs discovered from `.agents/skills`, `~/.claude/skills`, and `~/.cursor/skills-cursor` (`src/skills/index.ts`)
 - **Commands, agents, and plugins** — config-defined slash commands, custom agent prompts/tool sets, and isolated local plugin modules (`src/cli/commands.ts`, `src/plugins/load.ts`)
-- **Ink TUI** — live turn view, stream viewport, mouse wheel scroll, permission picker (`src/tui/shell.tsx:44`)
+- **Ink TUI** — live turn view, stream viewport, mouse wheel scroll, permission picker (`src/tui/shell.tsx`)
 
 ## Prerequisites
 
@@ -99,6 +100,9 @@ bun run build:compile   # -> dist/nexus
 > [!NOTE]
 > Releases publish `nexus-linux-amd64`, `nexus-linux-arm64`, `nexus-darwin-amd64`, `nexus-darwin-arm64`, `nexus-windows-amd64.exe`, and a `checksums.txt` on every `v*` tag via `.github/workflows/release.yml`.
 
+> [!NOTE]
+> Windows on ARM64 has no native Bun compile target yet, so the installer downloads the amd64 build, which runs under Windows' x64 emulation.
+
 ## Quick start
 
 ```bash
@@ -130,7 +134,7 @@ nexus                 # opens the Ink shell in the current directory
 
 Composer keys: `Enter` send, `Up`/`Down` history, `Ctrl+U`/`Ctrl+D` or mouse wheel to scroll, `Shift+Tab` toggle plan/build, `Ctrl+C` abort turn (second press exits). While a Turn runs, keep typing and press `Enter` to steer; the line is queued and applied at the next safe boundary.
 
-Slash commands (`src/tui/slash.ts:7`):
+Slash commands (`src/tui/slash.ts`):
 
 | Command | Description |
 |---------|-------------|
@@ -147,7 +151,7 @@ Slash commands (`src/tui/slash.ts:7`):
 | `/help` | List commands |
 | `/quit`, `/exit` | Exit |
 
-Skills are discovered from (first match wins) `src/skills/index.ts:16`:
+Skills are discovered from (first match wins) `src/skills/index.ts`:
 
 ```
 ./.agents/skills  >  ~/.agents/skills  >  ~/.claude/skills  >  ~/.cursor/skills-cursor
@@ -199,11 +203,36 @@ nexus fork <id> [--at <message-id>]      # branch before a boundary; prints the 
 
 HTTP clients use the same capabilities: `POST /api/session/:id/revert`, `POST /api/session/:id/fork`, `GET /api/session/:id/export`, `POST /api/session/import`, `GET /api/session/:id/usage` and `GET /api/session/:id/message` (messages carry stable `id` fields).
 
+### Local HTTP API and SDK
+
+`nexus serve` starts a foreground server on loopback and registers `service.json` so clients can discover the URL and token.
+
+```bash
+nexus serve                                     # 127.0.0.1:4096, random token
+nexus serve --port 5000 --token my-token       # explicit port and token
+NEXUS_PORT=5000 NEXUS_SERVER_TOKEN=... nexus serve
+```
+
+Flags and environment: `--hostname` / `NEXUS_HOSTNAME`, `--port` / `NEXUS_PORT`, `--token` / `NEXUS_SERVER_TOKEN`, `--state-dir`. Only loopback hosts are trusted by default; non-loopback Host headers are rejected as a DNS-rebinding guard, and non-loopback origins get no CORS (`src/security.ts`).
+
+The route table lives in `src/server/contract.ts` and is the single source of truth for the router, tests, and the generated `NexusClient` SDK in `src/sdk/generated.ts`. Successful payloads use `{ data }`, failures use `{ error: { code, message } }`. Event streams (`/api/event`, `/api/session/:id/event`) are SSE with resumable global cursors; PTY sessions are WebSocket upgrades gated by single-use tickets.
+
+```bash
+nexus service start        # background managed server
+nexus service status       # url, pid, version
+nexus service token        # print the discovery token
+nexus service stop
+```
+
+### Attach to a running server
+
+`nexus run --attach` and `nexus resume --attach` drive a Turn through a running server instead of launching the engine in-process, so multiple terminals can share one session store (`src/cli/attach.ts`).
+
 ## Configuration
 
 ### Config file
 
-`~/.nexus.json` (`src/cli/config.ts:30`):
+`~/.nexus.json` (`src/cli/config.ts`):
 
 ```json
 {
@@ -244,24 +273,29 @@ HTTP clients use the same capabilities: `POST /api/session/:id/revert`, `POST /a
 
 ### Presets and providers
 
-`src/providers/presets.ts:13`:
+`src/providers/presets.ts`:
 
 | Preset | Adapter | Base URL | Suggested models |
 |--------|---------|----------|------------------|
-| `anthropic` | `anthropic` | Anthropic API | `claude-sonnet-4-20250514`, `claude-opus-4-20250514` |
+| `anthropic` | `anthropic` | Anthropic API | `claude-sonnet-4-20250514`, `claude-opus-4-20250514`, `claude-3-5-haiku-latest` |
 | `openai` | `openai-compatible` | `https://api.openai.com/v1` | `gpt-4o`, `gpt-4o-mini`, `o3-mini` |
-| `gemini` | `openai-compatible` | `https://generativelanguage.googleapis.com/v1beta/openai/` | `gemini-2.5-pro`, `gemini-2.5-flash` |
-| `openrouter` | `openai-compatible` | `https://openrouter.ai/api/v1` | `anthropic/claude-sonnet-4`, `openai/gpt-4o` |
-| `groq` | `openai-compatible` | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` |
+| `openai-responses` | `openai-responses` | `https://api.openai.com/v1` | `gpt-4.1`, `o3`, `o4-mini` |
+| `gemini` | `gemini` | `https://generativelanguage.googleapis.com/v1beta` | `gemini-2.5-pro`, `gemini-2.5-flash`, `gemini-2.0-flash` |
+| `azure` | `azure` | (your deployment) | `gpt-4o`, `gpt-4o-mini` |
+| `openrouter` | `openai-compatible` | `https://openrouter.ai/api/v1` | `anthropic/claude-sonnet-4`, `openai/gpt-4o`, `google/gemini-2.5-pro` |
+| `groq` | `openai-compatible` | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile`, `llama-3.1-8b-instant` |
 | `deepseek` | `openai-compatible` | `https://api.deepseek.com/v1` | `deepseek-chat`, `deepseek-reasoner` |
+| `xai` | `openai-compatible` | `https://api.x.ai/v1` | `grok-4` |
+| `mistral` | `openai-compatible` | `https://api.mistral.ai/v1` | `mistral-large-latest` |
+| `cohere` | `openai-compatible` | `https://api.cohere.ai/compatibility/v1` | `command-r-plus` |
 | `commandcode` | `openai-compatible` | `https://api.commandcode.ai/provider/v1` | `deepseek/deepseek-v4.1-flash`, `moonshotai/Kimi-K3`, `gpt-6.1-sol` |
-| `ollama` | `openai-compatible` | `http://127.0.0.1:11434/v1` | `llama3.2`, `qwen2.5-coder` |
+| `ollama` | `openai-compatible` | `http://127.0.0.1:11434/v1` | `llama3.2`, `qwen2.5-coder`, `deepseek-r1` |
 
 `Other` lets you enter a custom id + base URL for any OpenAI-compatible endpoint.
 
 ### Credentials
 
-`~/.nexus/credentials.json` (`src/cli/credentials.ts:12`, mode `600`):
+`~/.nexus/credentials.json` (`src/cli/credentials.ts`, mode `600`):
 
 ```json
 {
@@ -281,7 +315,7 @@ Session (SQLite) ──► Turn launcher (src/cli/launch.ts) ──► Turn (src
                         │ provider + compactProvider               │
                         │ registry (Tools)                         │ stream tokens + toolCalls
                         │ config + store                           ▼
-                        └─────────────────────────────────► Permission gate (src/engine/permission.ts:50)
+                        └─────────────────────────────────► Permission gate (src/engine/permission.ts)
                                                                allow / deny / ask
                                                                    │
                                                           Tool execute ──► Session append
@@ -295,12 +329,12 @@ Key seams:
 
 - **Turn launcher** — single place that builds provider, compact provider, registry, and store (shared by shell and CLI).
 - **Permission gate** — single decision per tool call (`decide()` + `gateToolCall()`); readonly tools and safe read-only `bash` in cwd → allow, mutating/ambiguous `bash` or outside cwd → ask, denied tools → deny.
-- **Agent mode** — `plan` advertises only readonly tools and denies `write`/`edit`/`bash` (`src/engine/mode.ts:6`); `build` advertises all.
+- **Agent mode** — `plan` advertises only readonly tools and denies `write`/`edit`/`bash` (`src/engine/mode.ts`); `build` advertises all.
 - **Prompt assembly** — the system channel + per-tool truncation are prompt-only; durable history is never mutated except by compaction.
 
 ## Tools
 
-`src/tools/index.ts:160`:
+`src/tools/index.ts` — 28 tools registered by `defaultTools()`:
 
 | Tool | Readonly | Input | Description |
 |------|----------|-------|-------------|
@@ -312,11 +346,21 @@ Key seams:
 | `edit` | no | `{ path, oldString, newString }` | Exact-string replacement |
 | `apply_patch` | no | `{ patch }` | Multi-file / multi-occurrence patch |
 | `bash` | no | `{ command }` | Run a shell command through the persistent PTY |
+| `undo` | no | `{ snapshotId? }` | Revert the most recent file snapshot, or a specific one |
+| `snapshots` | no | `{ action: "list"\|"restore", id? }` | List or restore durable file snapshots for the Session |
+| `todowrite` | no | `{ todos?, merge?, action? }` | Manage a durable, restart-surviving todo list |
+| `todoread` | yes | `{}` | Read the durable todo list |
 | `task` | yes | `{ prompt, subagent_type?: "explore"\|"plan" }` | Spawn parallel sub-agent(s) for research — emit N `task` in one step |
+| `question` | yes | `{ questions: [{ header, question, options }] }` | Ask the operator structured questions and block until answered |
+| `lsp` | yes | `{ operation, file?, line?, character?, query? }` | Language-server navigation and symbols |
 | `job_start` / `job_status` / `job_list` / `job_kill` | mixed | `{ command }`, `{ id }` | Background jobs with output retained across steps |
 | `inbox` | yes | `{}` | Read completed background results for the Session |
-| `lsp` | yes | `{ operation, file?, line?, character?, query? }` | Language-server navigation and symbols |
 | `worktree_create` / `worktree_list` / `worktree_remove` | mixed | `{ name?, branch?, from?, directory? }`, `{ directory, force? }` | Isolated git worktrees on their own branches |
+| `webfetch` | yes | `{ url, format?: "text"\|"html" }` | Fetch a URL (refuses loopback, private, and metadata hosts) |
+| `websearch` | yes | `{ query, limit? }` | Web search via Brave (`BRAVE_SEARCH_API_KEY`) or DuckDuckGo HTML |
+| `git_status` | yes | `{}` | Working tree and branch status |
+| `git_diff` | yes | `{ staged?, path? }` | Unstaged or staged changes |
+| `git_log` | yes | `{ limit?, path? }` | Recent commits |
 
 > [!WARNING]
 > Safe read-only `bash` commands inside the session cwd may run without approval, but prefer `list`/`glob`/`read`/`grep` for file operations. Mutating or ambiguous shell commands still require approval.
@@ -328,7 +372,7 @@ Key seams:
 | `plan` | readonly only | `denyTools: [write, edit, bash]` | *"explore and propose a plan; do not implement"* |
 | `build` | all | none extra | — |
 
-Toggle with `/plan` `/build` or `Shift+Tab` in the shell, or `mode` in `runTurn()` (`src/cli/launch.ts:53`).
+Toggle with `/plan` `/build` or `Shift+Tab` in the shell, or `mode` in `runTurn()` (`src/cli/launch.ts`).
 
 ## Sessions and skills
 
@@ -348,19 +392,24 @@ Status is one of `running`, `done`, `aborted`, `error`, or `limit` (step limit r
 ```
 nexus/
 ├── src/
-│   ├── cli/          # main.ts, launch.ts (turn launcher), config.ts, credentials.ts, run.ts
-│   ├── engine/       # loop.ts, sqlite.ts, schema.ts, migrations.ts, prompt.ts, instructions.ts, context.ts, compact.ts, permission.ts, mode.ts, types.ts
-│   ├── providers/    # index.ts, presets.ts, anthropic.ts, openai-compatible.ts, mock.ts, sse.ts
-│   ├── tools/        # index.ts (read/write/edit/bash/list/glob/grep), worktree.ts, jobs.ts, patch.ts, lsp.ts, task.ts
+│   ├── cli/          # main.ts, launch.ts (turn launcher), config.ts, credentials.ts, run.ts, serve.ts, service.ts, session.ts, attach.ts, commands.ts
+│   ├── engine/       # loop.ts, sqlite.ts, store.ts, schema.ts, migrations.ts, prompt.ts, instructions.ts, context.ts, compact.ts, permission.ts, mode.ts, title.ts, bus.ts, session-io.ts, types.ts
+│   ├── providers/    # index.ts, presets.ts, catalog.ts, anthropic.ts, openai-compatible.ts, openai-responses.ts, gemini.ts, mock.ts, sse.ts, retry.ts
+│   ├── tools/        # index.ts (file/shell/search/patch/snapshot), worktree.ts, jobs.ts, patch.ts, lsp.ts, task.ts, todo.ts, question.ts, git.ts, web.ts
 │   ├── runtime/      # pty.ts, mcp.ts, lsp.ts, jobs.ts, worktree.ts, hooks.ts
 │   ├── plugins/      # hooks.ts (stable seam), load.ts (local modules)
-│   ├── server/       # HTTP API, SSE feed, auth, service state
+│   ├── server/       # HTTP API, contract.ts, router.ts, SSE feed, PTY tickets, auth, service state
+│   ├── sdk/          # client.ts, generated.ts
 │   ├── skills/       # index.ts (discover/format/filter)
-│   └── tui/          # shell.tsx, live-turn.tsx, stream.tsx, permission-gate.tsx, picker.tsx, ...
+│   ├── parity/       # replay harness and reference comparator
+│   ├── tui/          # shell.tsx, live-turn.tsx, stream.tsx, permission-gate.tsx, picker.tsx, ...
+│   ├── security.ts   # host/SSRF/path-boundary guards
+│   └── version.ts    # released version constant
+├── scripts/          # install.sh, install.ps1, parity scripts, sdk-generate.ts
 ├── fixtures/providers/  # recorded provider fixtures
 ├── fixtures/parity/     # pinned parity fixture + reference transcript
-├── web/              # install.sh / install.ps1
-├── landing/          # Next.js marketing site
+├── web/              # Next.js marketing site (landing page)
+├── test/             # integration suites (cli, server, sdk, web)
 └── .github/workflows/ # ci.yml, release.yml
 ```
 
@@ -373,7 +422,7 @@ bun run typecheck        # tsc --noEmit
 bun run src/cli/main.ts --help
 ```
 
-CI runs `bun install` → `bun test` → `bun run typecheck` on every push/PR to `main` (`.github/workflows/ci.yml:16`). A separate `parity` job runs the Tier 1 replay gate.
+CI runs `bun install` → `bun test` → `bun run typecheck` on every push/PR to `main` (`.github/workflows/ci.yml`). A separate `parity` job runs the Tier 1 replay gate.
 
 ### Parity harness
 
@@ -403,16 +452,16 @@ No resolvable API key. Set the env var for your preset (`ANTHROPIC_API_KEY`, `OP
 You denied the gate, or `plan` mode denied `write`/`edit`/`bash`. Switch to `build` with `/build` or `Shift+Tab`.
 
 **Tool calls outside the workspace ask every time**
-Expected. Paths containing `..`, `~`, or absolute paths outside the session `cwd` always trigger `ask` (`src/engine/permission.ts:72`).
+Expected. Paths containing `..`, `~`, or absolute paths outside the session `cwd` always trigger `ask` (`src/engine/permission.ts`).
 
 **`~/.nexus.json: ...` parse error**
-The config file must be a JSON object. Delete or fix `~/.nexus.json` and retry; defaults will be used if it is missing (`src/cli/config.ts:40`).
+The config file must be a JSON object. Delete or fix `~/.nexus.json` and retry; defaults will be used if it is missing (`src/cli/config.ts`).
 
 **Ollama shows no models**
 Ensure Ollama is running (`ollama serve`) and the model is pulled (`ollama pull llama3.2`). The default base URL is `http://127.0.0.1:11434/v1`.
 
 > [!TIP]
-> Run `nexus self-test` to verify the provider can stream. It sends a single `pong` prompt and exits `0` on any token (`src/cli/run.ts:65`).
+> Run `nexus self-test` to verify the provider can stream. It sends a single `pong` prompt and exits `0` on any token (`src/cli/run.ts`).
 
 ---
 
