@@ -75,14 +75,14 @@ export function LiveTurnView({
       {state.assistantOutput ? (
         <Box flexDirection="column">
           {assistantStyledRows(state.assistantOutput, 80).map((row, i) => (
-            <Text key={i} color={t.bone}>
+            <Text key={i} color={t.text}>
               {row.segments.map((seg, j) => {
                 if (seg.kind === "bold") return <Text key={j} bold>{seg.text}</Text>
-                if (seg.kind === "code") return <Text key={j} color={t.steel}>{seg.text}</Text>
+                if (seg.kind === "code") return <Text key={j} color={t.tool}>{seg.text}</Text>
                 if (seg.kind === "italic") return <Text key={j} dimColor>{seg.text}</Text>
-                if (seg.kind === "linkUrl") return <Text key={j} color={t.boneDim}>{seg.text}</Text>
-                if (row.isRule) return <Text key={j} color={t.boneDim}>{seg.text}</Text>
-                if (row.isQuote) return <Text key={j} color={t.boneDim}>{seg.text}</Text>
+                if (seg.kind === "linkUrl") return <Text key={j} color={t.muted}>{seg.text}</Text>
+                if (row.isRule) return <Text key={j} color={t.muted}>{seg.text}</Text>
+                if (row.isQuote) return <Text key={j} color={t.muted}>{seg.text}</Text>
                 if (row.isHeading) return <Text key={j} bold>{seg.text}</Text>
                 return <Text key={j}>{seg.text}</Text>
               })}

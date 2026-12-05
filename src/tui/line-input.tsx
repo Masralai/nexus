@@ -35,11 +35,11 @@ export function LineInput(props: {
   return (
     <Box flexDirection="column">
       <Text>
-        <Text color={t.bone}>{props.label}</Text>
-        <Text color={t.gold}>{shown}</Text>
-        <Text color={t.gold}>█</Text>
+        <Text color={t.text}>{props.label}</Text>
+        <Text color={t.accent}>{shown}</Text>
+        <Text color={t.accent}>█</Text>
       </Text>
-      <Text color={t.boneDim}>Enter confirm · Esc cancel</Text>
+      <Text color={t.muted}>Enter confirm · Esc cancel</Text>
     </Box>
   )
 }

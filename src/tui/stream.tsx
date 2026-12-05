@@ -15,14 +15,14 @@ function renderSegments(
   return segments.map((seg, i) => {
     if (seg.kind === "bold") {
       return (
-        <Text key={i} bold color={isQuote ? t.boneDim : defaultColor}>
+        <Text key={i} bold color={isQuote ? t.muted : defaultColor}>
           {seg.text}
         </Text>
       )
     }
     if (seg.kind === "code") {
       return (
-        <Text key={i} color={t.steel}>
+        <Text key={i} color={t.tool}>
           {seg.text}
         </Text>
       )
@@ -36,19 +36,19 @@ function renderSegments(
     }
     if (seg.kind === "linkUrl") {
       return (
-        <Text key={i} color={t.boneDim}>
+        <Text key={i} color={t.muted}>
           {seg.text}
         </Text>
       )
     }
     // text
     if (isRule) return (
-      <Text key={i} color={t.boneDim}>
+      <Text key={i} color={t.muted}>
         {seg.text}
       </Text>
     )
     if (isQuote) return (
-      <Text key={i} color={t.boneDim}>
+      <Text key={i} color={t.muted}>
         {seg.text}
       </Text>
     )
@@ -86,12 +86,12 @@ function renderSegmentsWithSelection(
     const segEnd = pos + len
     if (segEnd <= selStart || segStart >= selEnd) {
       // no overlap
-      if (seg.kind === "bold") nodes.push(<Text key={`${idx}-n`} bold color={isQuote ? t.boneDim : defaultColor}>{seg.text}</Text>)
-      else if (seg.kind === "code") nodes.push(<Text key={`${idx}-n`} color={t.steel}>{seg.text}</Text>)
+      if (seg.kind === "bold") nodes.push(<Text key={`${idx}-n`} bold color={isQuote ? t.muted : defaultColor}>{seg.text}</Text>)
+      else if (seg.kind === "code") nodes.push(<Text key={`${idx}-n`} color={t.tool}>{seg.text}</Text>)
       else if (seg.kind === "italic") nodes.push(<Text key={`${idx}-n`} dimColor color={defaultColor}>{seg.text}</Text>)
-      else if (seg.kind === "linkUrl") nodes.push(<Text key={`${idx}-n`} color={t.boneDim}>{seg.text}</Text>)
+      else if (seg.kind === "linkUrl") nodes.push(<Text key={`${idx}-n`} color={t.muted}>{seg.text}</Text>)
       else {
-        const c = isRule || isQuote ? t.boneDim : defaultColor
+        const c = isRule || isQuote ? t.muted : defaultColor
         const bold = isHeading
         nodes.push(bold ? <Text key={`${idx}-n`} bold color={c}>{seg.text}</Text> : <Text key={`${idx}-n`} color={c}>{seg.text}</Text>)
       }
@@ -103,33 +103,33 @@ function renderSegmentsWithSelection(
       const sel = seg.text.slice(beforeLen, beforeLen + selLen)
       const after = afterLen > 0 ? seg.text.slice(beforeLen + selLen) : ""
       if (before) {
-        if (seg.kind === "bold") nodes.push(<Text key={`${idx}-b`} bold color={isQuote ? t.boneDim : defaultColor}>{before}</Text>)
-        else if (seg.kind === "code") nodes.push(<Text key={`${idx}-b`} color={t.steel}>{before}</Text>)
+        if (seg.kind === "bold") nodes.push(<Text key={`${idx}-b`} bold color={isQuote ? t.muted : defaultColor}>{before}</Text>)
+        else if (seg.kind === "code") nodes.push(<Text key={`${idx}-b`} color={t.tool}>{before}</Text>)
         else if (seg.kind === "italic") nodes.push(<Text key={`${idx}-b`} dimColor color={defaultColor}>{before}</Text>)
-        else if (seg.kind === "linkUrl") nodes.push(<Text key={`${idx}-b`} color={t.boneDim}>{before}</Text>)
+        else if (seg.kind === "linkUrl") nodes.push(<Text key={`${idx}-b`} color={t.muted}>{before}</Text>)
         else {
-          const c = isRule || isQuote ? t.boneDim : defaultColor
+          const c = isRule || isQuote ? t.muted : defaultColor
           nodes.push(isHeading ? <Text key={`${idx}-b`} bold color={c}>{before}</Text> : <Text key={`${idx}-b`} color={c}>{before}</Text>)
         }
       }
       if (sel) {
         // selected piece: inverse, preserve original style plus inverse
-        if (seg.kind === "bold") nodes.push(<Text key={`${idx}-s`} bold inverse color={isQuote ? t.boneDim : defaultColor}>{sel}</Text>)
-        else if (seg.kind === "code") nodes.push(<Text key={`${idx}-s`} color={t.steel} inverse>{sel}</Text>)
+        if (seg.kind === "bold") nodes.push(<Text key={`${idx}-s`} bold inverse color={isQuote ? t.muted : defaultColor}>{sel}</Text>)
+        else if (seg.kind === "code") nodes.push(<Text key={`${idx}-s`} color={t.tool} inverse>{sel}</Text>)
         else if (seg.kind === "italic") nodes.push(<Text key={`${idx}-s`} dimColor inverse color={defaultColor}>{sel}</Text>)
-        else if (seg.kind === "linkUrl") nodes.push(<Text key={`${idx}-s`} color={t.boneDim} inverse>{sel}</Text>)
+        else if (seg.kind === "linkUrl") nodes.push(<Text key={`${idx}-s`} color={t.muted} inverse>{sel}</Text>)
         else {
-          const c = isRule || isQuote ? t.boneDim : defaultColor
+          const c = isRule || isQuote ? t.muted : defaultColor
           nodes.push(isHeading ? <Text key={`${idx}-s`} bold inverse color={c}>{sel}</Text> : <Text key={`${idx}-s`} inverse color={c}>{sel}</Text>)
         }
       }
       if (after) {
-        if (seg.kind === "bold") nodes.push(<Text key={`${idx}-a`} bold color={isQuote ? t.boneDim : defaultColor}>{after}</Text>)
-        else if (seg.kind === "code") nodes.push(<Text key={`${idx}-a`} color={t.steel}>{after}</Text>)
+        if (seg.kind === "bold") nodes.push(<Text key={`${idx}-a`} bold color={isQuote ? t.muted : defaultColor}>{after}</Text>)
+        else if (seg.kind === "code") nodes.push(<Text key={`${idx}-a`} color={t.tool}>{after}</Text>)
         else if (seg.kind === "italic") nodes.push(<Text key={`${idx}-a`} dimColor color={defaultColor}>{after}</Text>)
-        else if (seg.kind === "linkUrl") nodes.push(<Text key={`${idx}-a`} color={t.boneDim}>{after}</Text>)
+        else if (seg.kind === "linkUrl") nodes.push(<Text key={`${idx}-a`} color={t.muted}>{after}</Text>)
         else {
-          const c = isRule || isQuote ? t.boneDim : defaultColor
+          const c = isRule || isQuote ? t.muted : defaultColor
           nodes.push(isHeading ? <Text key={`${idx}-a`} bold color={c}>{after}</Text> : <Text key={`${idx}-a`} color={c}>{after}</Text>)
         }
       }
@@ -180,12 +180,12 @@ function Row({
 
   switch (block.kind) {
     case "splash":
-      return <Text color={t.gold}>{line}</Text>
+      return <Text color={t.accent}>{line}</Text>
     case "user":
       return (
         <Text>
-          <Text color={t.gold}> you </Text>
-          {renderWithSelection(line, t.bone)}
+          <Text color={t.accent}> you </Text>
+          {renderWithSelection(line, t.text)}
         </Text>
       )
     case "assistant":
@@ -193,35 +193,35 @@ function Row({
       if (segments && segments.length > 0) {
         return (
           <Text>
-            {renderSegmentsWithSelection(segments, selectionStart, selectionEnd, t.bone, t, !!isHeading, !!isRule, !!isQuote)}
-            {caret ? <Text color={t.gold}>█</Text> : null}
+            {renderSegmentsWithSelection(segments, selectionStart, selectionEnd, t.text, t, !!isHeading, !!isRule, !!isQuote)}
+            {caret ? <Text color={t.accent}>█</Text> : null}
           </Text>
         )
       }
       return (
         <Text>
-          {renderWithSelection(line, t.bone)}
-          {caret ? <Text color={t.gold}>█</Text> : null}
+          {renderWithSelection(line, t.text)}
+          {caret ? <Text color={t.accent}>█</Text> : null}
         </Text>
       )
     }
     case "fence":
       return (
         <Box paddingLeft={2}>
-          {renderWithSelection(line, t.steel)}
+          {renderWithSelection(line, t.tool)}
         </Box>
       )
     case "tool-call":
     case "live-line":
-      return <Text color={t.steel}>{line}</Text>
+      return <Text color={t.tool}>{line}</Text>
     case "tool-result":
-      return <Text color={block.ok ? t.steel : t.crimson}>{line}</Text>
+      return <Text color={block.ok ? t.tool : t.error}>{line}</Text>
     case "log":
-      return <Text color={t.boneDim}>{line}</Text>
+      return <Text color={t.muted}>{line}</Text>
     case "error":
-      return <Text color={t.crimson}>error: {line}</Text>
+      return <Text color={t.error}>error: {line}</Text>
     case "aborted":
-      return <Text color={t.gold}>{line}</Text>
+      return <Text color={t.accent}>{line}</Text>
   }
 }
 

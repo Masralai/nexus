@@ -55,7 +55,7 @@ export function Picker(props: {
 
   const t = theme()
   const themed = props.selectedColor !== undefined
-  const selected = props.selectedColor ?? "cyan"
+  const selected = props.selectedColor ?? "yellow"
 
   // Viewport: show MAX_VISIBLE items centered around idx
   const total = filtered.length
@@ -77,41 +77,41 @@ export function Picker(props: {
   return (
     <Box flexDirection="column">
       {props.title ? (
-        <Text color={themed ? t.bone : undefined} bold>
+        <Text color={themed ? t.text : undefined} bold>
           {props.title}
         </Text>
       ) : null}
       {props.searchable ? (
-        <Text color={themed ? t.boneDim : undefined}>
+        <Text color={themed ? t.muted : undefined}>
           search: {query || "…"}
         </Text>
       ) : null}
       {total === 0 ? (
-        <Text color={themed ? t.boneDim : undefined}>no matches</Text>
+        <Text color={themed ? t.muted : undefined}>no matches</Text>
       ) : (
         <>
           {aboveCount > 0 && (
-            <Text color={themed ? t.boneDim : undefined} dimColor>
+            <Text color={themed ? t.muted : undefined} dimColor>
               ↑ {aboveCount} more
             </Text>
           )}
           {visible.map((it, vi) => {
             const realIdx = viewStart + vi
             return (
-              <Text key={it.id} color={realIdx === idx ? selected : themed ? t.boneDim : undefined}>
+              <Text key={it.id} color={realIdx === idx ? selected : themed ? t.muted : undefined}>
                 {realIdx === idx ? "❯ " : "  "}
                 {it.label}
               </Text>
             )
           })}
           {belowCount > 0 && (
-            <Text color={themed ? t.boneDim : undefined} dimColor>
+            <Text color={themed ? t.muted : undefined} dimColor>
               ↓ {belowCount} more
             </Text>
           )}
         </>
       )}
-      <Text color={themed ? t.boneDim : undefined} dimColor={!themed}>
+      <Text color={themed ? t.muted : undefined} dimColor={!themed}>
         {props.searchable ? "type to filter · " : ""}↑↓ select · Enter confirm · Esc cancel
       </Text>
     </Box>

@@ -936,7 +936,7 @@ export function Shell({ client }: { client: NexusClient }) {
             title={overlay.title}
             items={overlay.items}
             searchable={overlay.searchable}
-            selectedColor={t.gold}
+            selectedColor={t.accent}
             onSelect={(id) => overlay.then(id)}
             onCancel={() => setOverlay(null)}
           />
@@ -972,7 +972,7 @@ export function Shell({ client }: { client: NexusClient }) {
       </Box>
       {busy ? (
         <Box>
-          <Text color={t.boneDim}>
+          <Text color={t.muted}>
             {(() => {
               const frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
               return frames[tick % frames.length]
