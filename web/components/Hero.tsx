@@ -96,7 +96,7 @@ function InstallCommand() {
   const display = tab.command.replace("{{INSTALL_URL_PS1}}", LINKS.installPs1).replace("{{INSTALL_URL}}", LINKS.install);
 
   return (
-    <div className="w-full max-w-[640px]" data-install>
+    <div id="install" className="w-full max-w-[640px]" data-install>
       <div
         role="tablist"
         aria-label="Install command by operating system"

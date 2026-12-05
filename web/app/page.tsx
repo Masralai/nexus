@@ -5,7 +5,6 @@ import { MotionProvider } from "@/components/MotionProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Hero } from "@/components/Hero";
 import { TerminalDemo } from "@/components/TerminalDemo";
-import { PlatformCards } from "@/components/PlatformCards";
 import { FeatureGrid } from "@/components/FeatureGrid";
 import { OpenSourceFrieze } from "@/components/OpenSourceFrieze";
 import { Faq } from "@/components/Faq";
@@ -40,7 +39,6 @@ export default function Page() {
           </div>
         </div>
 
-        <PlatformCards />
         <FeatureGrid />
         <OpenSourceFrieze />
         <Faq />
