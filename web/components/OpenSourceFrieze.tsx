@@ -138,9 +138,6 @@ export function OpenSourceFrieze() {
             <a href={LINKS.issues} target="_blank" rel="noreferrer" className="link btn-ghost !text-[10.5px] !uppercase !tracking-[0.2em]">
               Report an issue
             </a>
-            <a href={LINKS.community} target="_blank" rel="noreferrer" className="link btn-ghost !text-[10.5px] !uppercase !tracking-[0.2em]">
-              Contribute
-            </a>
           </div>
         </div>
 

@@ -86,7 +86,6 @@ const FOOT_LINKS = [
   { label: "Docs", href: LINKS.docs },
   { label: "GitHub", href: LINKS.repo },
   { label: "Issues", href: LINKS.issues },
-  { label: "Community", href: LINKS.community },
 ];
 
 export function SiteFooter() {

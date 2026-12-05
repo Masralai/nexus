@@ -71,18 +71,6 @@ export function SiteHeader() {
 
         <div className="flex flex-1 items-center justify-end gap-5">
           <a
-            href={LINKS.community}
-            target="_blank"
-            rel="noreferrer"
-            className={`hidden font-[family-name:var(--font-mono)] text-[10.5px] uppercase tracking-[0.24em] transition-colors md:inline-flex ${
-              scrolled
-                ? "text-[var(--ink-muted)] hover:text-[var(--ink-strong)]"
-                : "text-[#f4ede0]/65 hover:text-[#f4ede0]"
-            }`}
-          >
-            Community
-          </a>
-          <a
             href={LINKS.repo}
             target="_blank"
             rel="noreferrer"
