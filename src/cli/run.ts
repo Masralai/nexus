@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
 import type { SessionStore } from "../engine/store"
 import type { EngineEvent, Message, Tool } from "../engine/types"
+import { briefError } from "../errors"
 import type { Provider } from "../providers/types"
 import { runTUI } from "../tui"
 import { runAttached } from "./attach"
@@ -100,7 +101,7 @@ function applyHeadlessEvent(
     write(`\nstep limit reached (${ev.steps} steps); session marked limit\n`)
     return 3
   } else if (ev.type === "error") {
-    write(`\nerror: ${ev.message}\n`)
+    write(`\nerror: ${briefError(ev.message)}\n`)
     return 1
   } else if (ev.type === "aborted") return 2
   return code

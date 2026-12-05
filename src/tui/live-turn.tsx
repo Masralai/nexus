@@ -1,6 +1,7 @@
 import { Box, Text } from "ink"
 import { useEffect, useState } from "react"
 import type { EngineEvent } from "../engine/types"
+import { briefError } from "../errors"
 import { Picker } from "./picker"
 import { initialTUIState, reduceEvent, type PermissionRequest, type TUIState } from "./state"
 import { assistantStyledRows } from "./markdown"
@@ -116,7 +117,7 @@ export function LiveTurnView({
           </Text>
         </Box>
       ) : null}
-      {state.error ? <Text color="red">error: {state.error}</Text> : null}
+      {state.error ? <Text color="red">error: {briefError(state.error)}</Text> : null}
       {state.aborted ? <Text color="red">aborted</Text> : null}
     </Box>
   )

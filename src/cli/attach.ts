@@ -1,4 +1,5 @@
 import { NexusClient, type WireEvent } from "../sdk/client"
+import { briefError } from "../errors"
 import { discoverService } from "../server/state"
 
 export async function runAttached(opts: {
@@ -46,7 +47,7 @@ function applyEvent(
   if (format === "ndjson") write(`${JSON.stringify(event)}\n`)
   else if (event.type === "tokenDelta" && typeof event.data.delta === "string") write(event.data.delta)
   if (event.type === "error") {
-    if (format === "text") write(`\nerror: ${String(event.data.message ?? "")}\n`)
+    if (format === "text") write(`\nerror: ${briefError(String(event.data.message ?? ""))}\n`)
     return 1
   }
   if (event.type === "aborted") return 2

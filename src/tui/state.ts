@@ -1,4 +1,5 @@
 import type { EngineEvent } from "../engine/types"
+import { briefError } from "../errors"
 
 export interface PermissionRequest {
   id: string
@@ -55,7 +56,7 @@ export function reduceEvent(s: TUIState, ev: EngineEvent): TUIState {
       return { ...s, lines: [...s.lines, `▶ ${ev.name} ${shortInput(ev.input)}`] }
     case "toolResult": {
       const tag = ev.result.ok ? "ok" : "error"
-      const line = `  ${tag} ${preview(ev.result.output)}${ev.result.error ? ` [${ev.result.error}]` : ""}`
+      const line = `  ${tag} ${preview(ev.result.output)}${ev.result.error ? ` [${briefError(ev.result.error, 80)}]` : ""}`
       return { ...s, lines: [...s.lines, line] }
     }
     case "permissionRequest":

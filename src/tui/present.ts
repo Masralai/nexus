@@ -1,5 +1,6 @@
 import type { AgentMode } from "../engine/mode"
 import type { Message } from "../engine/types"
+import { briefError } from "../errors"
 import { assistantPlainLines } from "./markdown"
 import { HISTORY_LIMIT } from "./history"
 
@@ -286,7 +287,7 @@ export function present(input: PresentInput): ShellView {
     ))
   }
   for (const line of input.log) stream.push({ kind: "log", text: line })
-  if (live.error) stream.push({ kind: "error", text: live.error })
+  if (live.error) stream.push({ kind: "error", text: briefError(live.error) })
   if (live.aborted) stream.push({ kind: "aborted" })
   const footer: FooterView = {
     mode: input.mode,
@@ -352,7 +353,7 @@ export function linesOf(block: StreamBlock, cols: number): string[] {
       return wrapLines(`▶ ${block.name} ${block.input}`, Math.max(1, cols))
     case "tool-result": {
       const tag = block.ok ? "ok" : "error"
-      const extra = block.error ? ` [${block.error}]` : ""
+      const extra = block.error ? ` [${briefError(block.error, 80)}]` : ""
       return wrapLines(`  ${tag} ${block.preview}${extra}`, Math.max(1, cols))
     }
     case "aborted":

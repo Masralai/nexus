@@ -35,6 +35,7 @@ import { runServerTurn } from "./server-turn"
 import { reduceEvent, initialTUIState, settleTurnView } from "./state"
 import type { TUIState } from "./state"
 import { theme } from "./theme"
+import { briefError } from "../errors"
 
 type Overlay =
   | null
@@ -95,7 +96,7 @@ export function Shell({ client }: { client: NexusClient }) {
       return { cfg, commands, agents, providers }
     } catch (error) {
       setBootLoaded(true)
-      pushLog(`bootstrap failed: ${error instanceof Error ? error.message : String(error)}`)
+      pushLog(`bootstrap failed: ${briefError(error)}`)
       return null
     }
   }
@@ -246,7 +247,7 @@ export function Shell({ client }: { client: NexusClient }) {
                           const check = (await client.verifyProvider({ preset: preset.id, apiKey, baseUrl: preset.baseUrl, ...(model ? { model } : {}) })) as { ok: boolean; error?: string }
                           if (!check.ok) {
                             setOverlay(null)
-                            pushLog(`key check failed: ${check.error ?? "unknown error"}`)
+                            pushLog(`key check failed: ${briefError(check.error ?? "unknown error")}`)
                             return
                           }
                           await client.updateConfig({
@@ -262,7 +263,7 @@ export function Shell({ client }: { client: NexusClient }) {
                           setLive((s) => ({ ...s, status: { ...s.status, model: model || bootstrap.model || "?" } }))
                         } catch (error) {
                           setOverlay(null)
-                          pushLog(`connect failed: ${error instanceof Error ? error.message : String(error)}`)
+                          pushLog(`connect failed: ${briefError(error)}`)
                         }
                       })()
                     },
@@ -293,7 +294,7 @@ export function Shell({ client }: { client: NexusClient }) {
                   const check = (await client.verifyProvider({ preset: preset.id, apiKey: key, ...(preset.baseUrl ? { baseUrl: preset.baseUrl } : {}), ...(model ? { model } : {}) })) as { ok: boolean; error?: string }
                   if (!check.ok) {
                     setOverlay(null)
-                    pushLog(`key check failed: ${check.error ?? "unknown error"}`)
+                    pushLog(`key check failed: ${briefError(check.error ?? "unknown error")}`)
                     return
                   }
                 }
@@ -309,7 +310,7 @@ export function Shell({ client }: { client: NexusClient }) {
                 setLive((s) => ({ ...s, status: { ...s.status, model: model || bootstrap.model || "?" } }))
               } catch (error) {
                 setOverlay(null)
-                pushLog(`connect failed: ${error instanceof Error ? error.message : String(error)}`)
+                pushLog(`connect failed: ${briefError(error)}`)
               }
             })()
           },
@@ -342,7 +343,7 @@ export function Shell({ client }: { client: NexusClient }) {
                 })
                 .catch((error) => {
                   setOverlay(null)
-                  pushLog(`model update failed: ${error instanceof Error ? error.message : String(error)}`)
+                  pushLog(`model update failed: ${briefError(error)}`)
                 })
             },
           })
@@ -358,7 +359,7 @@ export function Shell({ client }: { client: NexusClient }) {
           })
           .catch((error) => {
             setOverlay(null)
-            pushLog(`model update failed: ${error instanceof Error ? error.message : String(error)}`)
+            pushLog(`model update failed: ${briefError(error)}`)
           })
       },
     })
@@ -410,7 +411,7 @@ export function Shell({ client }: { client: NexusClient }) {
           },
         })
       })
-      .catch((error) => pushLog(`skill discovery failed: ${error instanceof Error ? error.message : String(error)}`))
+      .catch((error) => pushLog(`skill discovery failed: ${briefError(error)}`))
   }
 
   function handleSkillCommand(args: string) {
@@ -433,7 +434,7 @@ export function Shell({ client }: { client: NexusClient }) {
         }
         activateSkill(skill)
       })
-      .catch((error) => pushLog(`skill discovery failed: ${error instanceof Error ? error.message : String(error)}`))
+      .catch((error) => pushLog(`skill discovery failed: ${briefError(error)}`))
   }
 
   function startAgentFlow() {
@@ -488,7 +489,7 @@ export function Shell({ client }: { client: NexusClient }) {
           },
         })
       })
-      .catch((error) => pushLog(`agent list failed: ${error instanceof Error ? error.message : String(error)}`))
+      .catch((error) => pushLog(`agent list failed: ${briefError(error)}`))
   }
 
   function startResumeFlow() {
@@ -525,12 +526,12 @@ export function Shell({ client }: { client: NexusClient }) {
               setChrome((c) => ({ ...initialChrome(), history: c.history.length ? c.history : loadHistory() }))
               setLive(initialTUIState(loaded.model))
             } catch (error) {
-              pushLog(`resume failed: ${error instanceof Error ? error.message : String(error)}`)
+              pushLog(`resume failed: ${briefError(error)}`)
             }
           })()
         },
       })
-    })().catch((error) => pushLog(`resume failed: ${error instanceof Error ? error.message : String(error)}`))
+    })().catch((error) => pushLog(`resume failed: ${briefError(error)}`))
   }
 
   async function runTurnUi(userText: string, opts: { agent?: ResolvedAgent } = {}) {
@@ -613,7 +614,7 @@ export function Shell({ client }: { client: NexusClient }) {
       if (ac.signal.aborted) {
         setLive((s) => settleTurnView(s, { type: "aborted" }))
       } else {
-        pushLog(`turn failed: ${error instanceof Error ? error.message : String(error)}`)
+        pushLog(`turn failed: ${briefError(error)}`)
       }
     } finally {
       ac.abort()
@@ -698,7 +699,7 @@ export function Shell({ client }: { client: NexusClient }) {
           else pushLog(`unknown command: /${cmd} — type / for options`)
         })
         .catch((error) =>
-          pushLog(`skill discovery failed: ${error instanceof Error ? error.message : String(error)}`),
+          pushLog(`skill discovery failed: ${briefError(error)}`),
         )
     }
   }
@@ -811,7 +812,7 @@ export function Shell({ client }: { client: NexusClient }) {
       void client
         .prompt(sid, { text: line, ...(mode ? { mode } : {}) })
         .then(() => pushLog("queued — applied at the next step"))
-        .catch((error) => pushLog(`could not queue steering input: ${String(error)}`))
+        .catch((error) => pushLog(`could not queue steering input: ${briefError(error)}`))
       setMessages((current) => [...current, { role: "user", content: line }])
       try {
         appendHistory(line)
