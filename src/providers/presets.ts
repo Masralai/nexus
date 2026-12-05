@@ -44,7 +44,12 @@ export const PRESETS: Preset[] = [
     label: "Google Gemini",
     adapter: "gemini",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta",
-    suggestedModels: ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.0-flash"],
+    // Ordered by measured reliability, not by version. The first entry is what
+    // /key verifies against, so it must answer quickly on a fresh key: Google
+    // retires older ids for new accounts (gemini-2.5-pro and gemini-2.0-flash
+    // now 404), and some newer ids are intermittently slow or unavailable.
+    // gemini-3.8-flash was dropped after timing out on 2 of 3 probes.
+    suggestedModels: ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash"],
     envKeys: ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
     requiresKey: true,
   },
@@ -61,7 +66,7 @@ export const PRESETS: Preset[] = [
     label: "OpenRouter",
     adapter: "openai-compatible",
     baseUrl: "https://openrouter.ai/api/v1",
-    suggestedModels: ["anthropic/claude-sonnet-4", "openai/gpt-4o", "google/gemini-2.5-pro"],
+    suggestedModels: ["anthropic/claude-sonnet-4", "openai/gpt-4o", "google/gemini-2.5-flash"],
     envKeys: ["OPENROUTER_API_KEY"],
     requiresKey: true,
   },

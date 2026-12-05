@@ -30,9 +30,15 @@ const ENTRIES: ModelInfo[] = [
   { id: "gpt-4o", contextWindow: 128_000, maxOutput: 16_384, tools: true, vision: true, reasoning: false, caching: true, cost: { input: 2.5, output: 10 } },
   { id: "gpt-4o-mini", contextWindow: 128_000, maxOutput: 16_384, tools: true, vision: true, reasoning: false, caching: true, cost: { input: 0.15, output: 0.6 } },
   { id: "o3-mini", contextWindow: 200_000, maxOutput: 100_000, tools: true, vision: false, reasoning: true, caching: false, cost: { input: 1.1, output: 4.4 } },
-  { id: "gemini-2.5-pro", contextWindow: MB, maxOutput: 65_536, tools: true, vision: true, reasoning: true, caching: true, cost: { input: 1.25, output: 10 } },
+  // Gemini: limits come from GET /v1beta/models. Google retires older ids for
+  // new accounts (gemini-2.5-pro and gemini-2.0-flash now return 404), so the
+  // listed ids are the ones a fresh key can actually call. gemini-3.8-flash is
+  // deliberately absent: it existed but timed out on 2 of 3 probes here.
+  // Pricing that has not been confirmed against the pricing page is set to 0,
+  // which under-reports cost rather than inventing a number.
   { id: "gemini-2.5-flash", contextWindow: MB, maxOutput: 65_536, tools: true, vision: true, reasoning: true, caching: true, cost: { input: 0.3, output: 2.5 } },
-  { id: "gemini-2.0-flash", contextWindow: MB, maxOutput: 8_192, tools: true, vision: true, reasoning: false, caching: true, cost: { input: 0.1, output: 0.4 } },
+  { id: "gemini-2.5-flash-lite", contextWindow: MB, maxOutput: 65_536, tools: true, vision: true, reasoning: true, caching: true, cost: { input: 0, output: 0 } },
+  { id: "gemini-3.5-flash", contextWindow: MB, maxOutput: 65_536, tools: true, vision: true, reasoning: true, caching: true, cost: { input: 0, output: 0 } },
   { id: "deepseek-chat", contextWindow: 128_000, maxOutput: 8_192, tools: true, vision: false, reasoning: false, caching: true, cost: { input: 0.27, output: 1.1 } },
   { id: "deepseek-reasoner", contextWindow: 128_000, maxOutput: 8_192, tools: false, vision: false, reasoning: true, caching: true, cost: { input: 0.55, output: 2.19 } },
   { id: "llama-3.3-70b-versatile", contextWindow: 128_000, maxOutput: 32_768, tools: true, vision: false, reasoning: false, caching: false, cost: { input: 0.59, output: 0.79 } },

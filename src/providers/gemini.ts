@@ -19,7 +19,7 @@ export interface GeminiConfig {
 type Part =
   | { text: string }
   | { inlineData: { mimeType: string; data: string } }
-  | { functionCall: { name: string; args: unknown } }
+  | { functionCall: { name: string; args: unknown }; thoughtSignature?: string }
   | { functionResponse: { name: string; response: unknown } }
 
 interface Content {
@@ -27,7 +27,18 @@ interface Content {
   parts: Part[]
 }
 
-export function toGeminiContents(messages: Message[]): Content[] {
+/**
+ * Convert canonical messages to Gemini contents.
+ *
+ * `signatures` maps a tool-call id to the `thoughtSignature` the model returned
+ * for it. Gemini 3-class models reject a follow-up request whose functionCall
+ * parts lack the signature, so it must be replayed verbatim. Models that do not
+ * use signatures simply have nothing in the map.
+ */
+export function toGeminiContents(
+  messages: Message[],
+  signatures?: Map<string, string>,
+): Content[] {
   const out: Content[] = []
   const push = (role: "user" | "model", parts: Part[]) => {
     const previous = out[out.length - 1]
@@ -47,7 +58,10 @@ export function toGeminiContents(messages: Message[]): Content[] {
       const parts: Part[] = []
       if (message.content) parts.push({ text: message.content })
       for (const call of message.toolCalls ?? []) {
-        parts.push({ functionCall: { name: call.name, args: call.input ?? {} } })
+        const part: Part = { functionCall: { name: call.name, args: call.input ?? {} } }
+        const signature = signatures?.get(call.id)
+        if (signature) part.thoughtSignature = signature
+        parts.push(part)
       }
       if (parts.length) push("model", parts)
     } else {
@@ -72,6 +86,18 @@ export class Gemini implements Provider {
   readonly maxOutputTokens: number
   readonly supportsCaching = true
   private fetchImpl: typeof fetch
+  /**
+   * thoughtSignature keyed by tool-call id. Gemini 3-class models require the
+   * signature to be replayed on the matching functionCall part in later requests,
+   * so it is retained for the life of the provider.
+   */
+  private readonly signatures = new Map<string, string>()
+  /**
+   * Monotonic across the provider's lifetime, not per request. Tool-call ids are
+   * stored in history and replayed on later turns, so they must never repeat — a
+   * per-request counter would collide across steps and clobber the signature map.
+   */
+  private callIndex = 0
 
   constructor(private cfg: GeminiConfig) {
     this.contextWindow = cfg.contextWindow
@@ -92,7 +118,7 @@ export class Gemini implements Provider {
         headers: { "Content-Type": "application/json", "x-goog-api-key": this.cfg.apiKey },
         body: JSON.stringify({
           ...(opts.system ? { systemInstruction: { parts: [{ text: opts.system }] } } : {}),
-          contents: toGeminiContents(messages),
+          contents: toGeminiContents(messages, this.signatures),
           ...(tools.length
             ? {
                 tools: [
@@ -115,12 +141,17 @@ export class Gemini implements Provider {
 
     const usage: Usage = { inputTokens: 0, outputTokens: 0 }
     let content = ""
-    let callIndex = 0
     for await (const { data } of readSSE(res.body)) {
       if (!data || data === "[DONE]") continue
       let chunk: {
         candidates?: Array<{
-          content?: { parts?: Array<{ text?: string; functionCall?: { name?: string; args?: unknown } }> }
+          content?: {
+            parts?: Array<{
+              text?: string
+              functionCall?: { name?: string; args?: unknown }
+              thoughtSignature?: string
+            }>
+          }
           finishReason?: string
         }>
         usageMetadata?: {
@@ -147,9 +178,12 @@ export class Gemini implements Provider {
           yield { type: "token", text: part.text }
         }
         if (part.functionCall?.name) {
+          const id = `call_${part.functionCall.name}_${this.callIndex++}`
+          // Retain the signature so the next request can replay it verbatim.
+          if (part.thoughtSignature) this.signatures.set(id, part.thoughtSignature)
           yield {
             type: "toolCall",
-            id: `call_${part.functionCall.name}_${callIndex++}`,
+            id,
             name: part.functionCall.name,
             input: part.functionCall.args ?? {},
           }

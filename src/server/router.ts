@@ -98,6 +98,23 @@ function withCors(response: Response, origin: string | null): Response {
   return response
 }
 
+/**
+ * True when a provider failed because the model id is unavailable rather than
+ * because the key, network, or quota is wrong. Only these are worth retrying
+ * against the next suggested model.
+ */
+function isMissingModelError(message: string): boolean {
+  return (
+    /\b404\b/.test(message) ||
+    /NOT_FOUND/i.test(message) ||
+    /not found/i.test(message) ||
+    /no longer available/i.test(message) ||
+    /does not exist/i.test(message) ||
+    /unsupported model/i.test(message) ||
+    /unknown model/i.test(message)
+  )
+}
+
 const MAX_BODY_BYTES = 4_000_000
 
 async function body(req: Request): Promise<Record<string, unknown>> {
@@ -487,23 +504,37 @@ export function createRouter(options: RouterOptions): (req: Request) => Promise<
       if (!preset) throw badRequest(`unknown preset: ${presetID}`)
       const baseUrl = baseUrlInput ?? ("baseUrl" in preset ? preset.baseUrl : undefined)
       const providerID = "adapter" in preset ? preset.adapter : "openai-compatible"
-      const suggested = "suggestedModels" in preset ? preset.suggestedModels[0] : undefined
-      const model =
-        stringField(input, "model", false) ??
-        suggested ??
-        (providerID === "anthropic" ? "claude-3-5-haiku-latest" : "gpt-4o-mini")
-      try {
-        const p = createProvider({ provider: providerID, preset: presetID, model, apiKey, baseUrl, maxTokens: 8, timeoutMs: 12_000 })
-        let ok = false
-        for await (const ev of p.stream([{ role: "user", content: "Reply with pong" }], [], { timeoutMs: 12_000 })) {
-          if (ev.type === "token" || (ev.type === "done" && ev.content)) ok = true
-          if (ev.type === "done") break
+      const explicit = stringField(input, "model", false)
+      // Providers retire model ids for new accounts without changing the preset.
+      // Try the requested model first, then walk the suggested list, so a stale
+      // id degrades to the next working model instead of failing the connection.
+      const suggested = "suggestedModels" in preset ? preset.suggestedModels : []
+      const fallback = providerID === "anthropic" ? "claude-3-5-haiku-latest" : "gpt-4o-mini"
+      const candidates = explicit
+        ? [explicit, ...suggested.filter((m) => m !== explicit)]
+        : [...suggested, fallback]
+      const models = candidates.length > 0 ? candidates : [fallback]
+
+      let lastError: string | undefined
+      for (const model of models) {
+        try {
+          const p = createProvider({ provider: providerID, preset: presetID, model, apiKey, baseUrl, maxTokens: 8, timeoutMs: 12_000 })
+          let ok = false
+          for await (const ev of p.stream([{ role: "user", content: "Reply with pong" }], [], { timeoutMs: 12_000 })) {
+            if (ev.type === "token" || (ev.type === "done" && ev.content)) ok = true
+            if (ev.type === "done") break
+          }
+          if (ok) return data({ ok: true, model })
+          lastError = lastError ?? "no response from provider"
+        } catch (e) {
+          const message = e instanceof Error ? e.message : String(e)
+          lastError = message
+          // Only a missing model is worth retrying; auth and network errors would
+          // fail identically for every candidate.
+          if (!isMissingModelError(message)) break
         }
-        if (!ok) return data({ ok: false, error: "no response from provider" })
-        return data({ ok: true })
-      } catch (e) {
-        return data({ ok: false, error: e instanceof Error ? e.message : String(e) })
       }
+      return data({ ok: false, error: lastError ?? "no response from provider" })
     },
 
     providers: () => data(PRESETS.map((preset) => providerInfo(preset, liveCfg()))),
