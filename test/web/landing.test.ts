@@ -5,6 +5,8 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dir, "../..");
 const pagePath = join(ROOT, "web/app/page.tsx");
 const configPath = join(ROOT, "web/next.config.mjs");
+const componentPath = (name: string) => join(ROOT, "web/components", `${name}.tsx`);
+const read = (name: string) => readFileSync(componentPath(name), "utf8");
 
 describe("landing placeholders removed", () => {
   test("web/app/page.tsx contains no picsum.photos", () => {
@@ -18,68 +20,71 @@ describe("landing placeholders removed", () => {
     expect(src).toContain("cdn.simpleicons.org");
   });
 
-  test("page retains provider marquee", () => {
+  test("page composes the expected sections in order", () => {
     const src = readFileSync(pagePath, "utf8");
-    expect(src).toContain("Works with any provider");
-    expect(src).toContain("ProvidersMarquee");
+    for (const section of ["Hero", "TerminalDemo", "FeatureGrid", "OpenSourceFrieze", "Faq", "SiteFooter"]) {
+      expect(src).toContain(`<${section}`);
+    }
   });
 });
 
-describe("terminal components exist and render expected content", () => {
-  test("TerminalChrome component exists", () => {
-    const p = join(ROOT, "web/app/components/TerminalChrome.tsx");
-    expect(existsSync(p)).toBe(true);
-    const src = readFileSync(p, "utf8");
-    expect(src).toContain("TerminalChrome");
-    expect(src).toContain("nexus build mode");
+describe("landing components exist and render expected content", () => {
+  test("Hero renders the tagline, install tabs, and reduced-motion guard", () => {
+    const src = read("Hero");
+    expect(src).toContain("Bring your");
+    expect(src).toContain("Command");
+    expect(src).toContain("Any provider. One terminal.");
+    expect(src).toContain("INSTALL_TABS");
+    expect(src).toContain("prefers-reduced-motion");
   });
 
-  test("HeroTerminal renders gemini-2.5-flash and build prompt without steps", () => {
-    const src = readFileSync(join(ROOT, "web/app/components/HeroTerminal.tsx"), "utf8");
-    expect(src).toContain("gemini-2.5-flash");
-    expect(src).toContain("look for vulnerabilities");
-    expect(src).toContain("build");
-    expect(src).toContain("MODE build");
-    expect(src).toContain("CTX");
-    expect(src).not.toContain("steps 3");
-    expect(src).not.toContain("steps 7");
+  test("TerminalDemo plays a scripted build-mode turn", () => {
+    const src = read("TerminalDemo");
+    expect(src).toContain("nexus · build mode · anthropic/claude");
+    expect(src).toContain("read  src/providers/sse.ts");
+    expect(src).toContain("edit  src/providers/sse.ts");
+    expect(src).toContain("bash  bun test providers");
+    expect(src).toContain("ok · 214 lines");
+    expect(src).toContain("term-chrome");
+    expect(src).toContain("nexus — ~/workspace");
   });
 
-  test("ModelsTerminal shows /model picker with sonnet selected", () => {
-    const src = readFileSync(join(ROOT, "web/app/components/ModelsTerminal.tsx"), "utf8");
-    expect(src).toContain("claude-sonnet-4");
-    expect(src).toContain("/model");
+  test("TerminalDemo skips the script when reduced motion is set", () => {
+    const src = read("TerminalDemo");
+    expect(src).toContain("prefers-reduced-motion");
+    expect(src).toContain("setLines(SCRIPT)");
   });
 
-  test("ToolsTerminal shows tool calls and permission gate", () => {
-    const src = readFileSync(join(ROOT, "web/app/components/ToolsTerminal.tsx"), "utf8");
-    expect(src).toContain("▶ read");
-    expect(src).toContain("ok");
-    expect(src).toContain("Allow");
+  test("FeatureGrid renders the six feature movements", () => {
+    const src = read("FeatureGrid");
+    expect(src).toContain("FEATURES");
+    expect(src).toContain("Six movements");
+    expect(src).toContain("FeatureArt");
   });
 
-  test("HarnessTerminal shows live Turn stream without steps footer", () => {
-    const src = readFileSync(join(ROOT, "web/app/components/HarnessTerminal.tsx"), "utf8");
-    expect(src).toContain("▶");
-    expect(src.toLowerCase()).toContain("ctx");
-    expect(src).toContain("gemini-2.5-flash");
-    expect(src).not.toContain("steps</span>");
-  });
-
-  test("OpenSourceTerminal shows session JSONL", () => {
-    const src = readFileSync(join(ROOT, "web/app/components/OpenSourceTerminal.tsx"), "utf8");
-    expect(src).toContain(".nexus/sessions");
-    expect(src).toContain("jsonl");
+  test("OpenSourceFrieze renders the open-source call to action", () => {
+    const src = read("OpenSourceFrieze");
+    expect(src).toContain("Free. Open. Yours.");
+    expect(src).toContain("Why open source");
+    expect(src).toContain("No lock-in");
+    expect(src).toContain("LINKS.issues");
   });
 });
 
 describe("subtle animation respects reduced motion", () => {
-  test("HeroTerminal uses useReducedMotion", () => {
-    const src = readFileSync(join(ROOT, "web/app/components/HeroTerminal.tsx"), "utf8");
-    expect(src).toContain("useReducedMotion");
+  test("shared motion hook reads prefers-reduced-motion", () => {
+    const src = readFileSync(join(ROOT, "web/lib/motion.ts"), "utf8");
+    expect(src).toContain("usePrefersReducedMotion");
+    expect(src).toContain("prefers-reduced-motion");
   });
-  test("HarnessTerminal uses useReducedMotion", () => {
-    const src = readFileSync(join(ROOT, "web/app/components/HarnessTerminal.tsx"), "utf8");
-    expect(src).toContain("useReducedMotion");
+
+  test("every animated component guards on prefers-reduced-motion", () => {
+    for (const name of ["Hero", "TerminalDemo", "OpenSourceFrieze", "Preloader"]) {
+      expect(read(name)).toContain("prefers-reduced-motion");
+    }
+  });
+
+  test("no component still references the removed app/components path", () => {
+    expect(existsSync(join(ROOT, "web/app/components"))).toBe(false);
   });
 });
