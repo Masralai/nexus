@@ -6,10 +6,11 @@ $Repo = if ($env:NEXUS_INSTALL_REPO) { $env:NEXUS_INSTALL_REPO } else { "masrala
 $BinDir = Join-Path $env:USERPROFILE ".local\bin"
 $Arch = $env:PROCESSOR_ARCHITECTURE
 
+# Windows ARM64 has no native Bun target yet; the amd64 build runs under emulation.
 switch ($Arch.ToLower()) {
-  "amd64" { $Asset = "nexus-windows-amd64.exe" }
-  "arm64" { $Asset = "nexus-windows-arm64.exe" }
+  "arm64" { $Asset = "nexus-windows-amd64.exe"; Write-Host "no native arm64 build; installing amd64 (runs under emulation)" }
   "x86"   { $Asset = "nexus-windows-amd64.exe" }
+  "amd64" { $Asset = "nexus-windows-amd64.exe" }
   default { Write-Error "unsupported architecture: $Arch (expected amd64/arm64)"; exit 1 }
 }
 

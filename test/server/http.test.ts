@@ -11,6 +11,7 @@ import { MockProvider, type MockResponse } from "../../src/providers/mock"
 import { startServer, type ServerHandle } from "../../src/server/server"
 import { MemoryPtyTickets, type PtyTicketStore } from "../../src/server/pty-ticket"
 import { question } from "../../src/tools/question"
+import { VERSION } from "../../src/version"
 
 /** Best-effort temp cleanup; Windows can keep handles open briefly after close. */
 function cleanup(dir: string): void {
@@ -303,7 +304,7 @@ test("requires the server token", async () => {
     const ok = await call(server, "/api/info")
     expect(ok.status).toBe(200)
     const info = await json<{ data: { version: string; pid: number } }>(ok)
-    expect(info.data.version).toBe("0.1.0")
+    expect(info.data.version).toBe(VERSION)
     expect(info.data.pid).toBe(process.pid)
 
     // A token in the query string must NOT authenticate: it leaks through logs

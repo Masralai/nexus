@@ -19,6 +19,7 @@ import { ROUTES, type RouteName } from "./contract"
 import { ApiError, badGateway, badRequest, notFound, unavailable, unauthorized } from "./errors"
 import type { PtyTicketStore } from "./pty-ticket"
 import type { PromptInput, SessionService, SessionView } from "./service"
+import { SERVER_VERSION } from "./state"
 import { eventStream } from "./sse"
 
 const EXPOSED_HEADERS = "x-nexus-token"
@@ -437,7 +438,7 @@ export function createRouter(options: RouterOptions): (req: Request) => Promise<
     info: () =>
       data(
         options.info?.() ?? {
-          version: "0.1.0",
+          version: SERVER_VERSION,
           url: "",
           pid: process.pid,
           startedAt: new Date().toISOString(),

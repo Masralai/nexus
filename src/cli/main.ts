@@ -5,6 +5,7 @@ import { parseServeFlags, runServe } from "./serve"
 import { runService } from "./service"
 import { makeProvider, parseFlags, runSession, selfTest } from "./run"
 import { runShell } from "../tui"
+import { VERSION } from "../version"
 
 const argv = process.argv.slice(2)
 const cmd = argv[0]
@@ -76,7 +77,7 @@ switch (cmd) {
     process.exit(await runService(argv.slice(1)))
     break
   case "--version":
-    console.log("nexus 0.1.0")
+    console.log(`nexus ${VERSION}`)
     break
   case "--help":
     console.log(

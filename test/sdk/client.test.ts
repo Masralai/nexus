@@ -8,6 +8,7 @@ import { MockProvider } from "../../src/providers/mock"
 import { startServer } from "../../src/server/server"
 import { discoverService } from "../../src/server/state"
 import { NexusClient, ROUTES } from "../../src/sdk/client"
+import { VERSION } from "../../src/version"
 
 test("SDK client uses the shared route table", () => {
   expect(ROUTES.prompt.path).toBe("/api/session/:sessionID/prompt")
@@ -49,9 +50,9 @@ test("SDK client drives a Turn over HTTP", async () => {
     expect(discovered?.password).toBe("sdk-token")
     const client = new NexusClient({ url: server.url, token: "sdk-token" })
     const info = await client.info()
-    expect(info.version).toBe("0.1.0")
+    expect(info.version).toBe(VERSION)
     const generated = await client.api.info()
-    expect(generated.version).toBe("0.1.0")
+    expect(generated.version).toBe(VERSION)
     const cfg = (await client.config()) as { model: string }
     expect(cfg.model).toBe("mock")
     expect((await client.effectiveConfig()) as { model: string }).toMatchObject({ model: "mock" })

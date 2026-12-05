@@ -12,6 +12,7 @@ import {
   generateToken,
   removeServiceInfo,
   resolveRequestBaseUrl,
+  SERVER_VERSION,
   writeServiceInfo,
   type ServiceInfo,
 } from "./state"
@@ -86,7 +87,7 @@ export async function startServer(options: StartServerOptions = {}): Promise<Ser
   const service = new SessionService({ store, defaultCwd, runtimeFactory })
   const token = options.token ?? generateToken()
   const tickets = options.tickets ?? new MemoryPtyTickets()
-  const version = options.version ?? "0.1.0"
+  const version = options.version ?? SERVER_VERSION
   const startedAt = new Date().toISOString()
   let url = ""
   let lastRequestUrl: string | undefined

@@ -3,9 +3,10 @@ import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync }
 import { homedir } from "node:os"
 import { join } from "node:path"
 import { hostHeaderAllowed } from "../security"
+import { VERSION } from "../version"
 
 /** Version reported by the local service. Keep in sync with the CLI banner. */
-export const SERVER_VERSION = "0.1.0"
+export const SERVER_VERSION = VERSION
 
 export interface ServiceInfo {
   id: string
