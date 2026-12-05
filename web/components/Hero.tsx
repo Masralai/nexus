@@ -58,7 +58,7 @@ function GoldDust() {
         const twinkle = 0.55 + 0.45 * Math.sin(t * 0.9 + m.phase);
         ctx.beginPath();
         ctx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(184, 150, 75, ${m.a * twinkle})`;
+        ctx.fillStyle = `rgba(224,165,38, ${m.a * twinkle})`;
         ctx.fill();
       }
       raf = requestAnimationFrame(draw);
@@ -100,7 +100,7 @@ function InstallCommand() {
       <div
         role="tablist"
         aria-label="Install command by operating system"
-        className="flex items-center gap-1 border-b border-[rgba(244,241,234,0.14)]"
+        className="flex items-center gap-1 border-b border-[rgba(244,237,224,0.14)]"
       >
         {INSTALL_TABS.map((t) => (
           <button
@@ -124,17 +124,17 @@ function InstallCommand() {
             }}
             className={`relative -mb-px px-3.5 py-2.5 font-[family-name:var(--font-mono)] text-[10.5px] uppercase tracking-[0.2em] transition-colors ${
               active === t.id
-                ? "text-[#f4f1ea]"
-                : "text-[#f4f1ea]/45 hover:text-[#f4f1ea]/80"
+                ? "text-[#f4ede0]"
+                : "text-[#f4ede0]/60 hover:text-[#f4ede0]/80"
             }`}
           >
             {t.label}
             {active === t.id && (
-              <span className="absolute inset-x-0 -bottom-px h-px bg-[#b8964b]" aria-hidden="true" />
+              <span className="absolute inset-x-0 -bottom-px h-px bg-[#e0a526]" aria-hidden="true" />
             )}
           </button>
         ))}
-        <span className="ml-auto pr-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[#f4f1ea]/35">
+        <span className="ml-auto pr-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[#f4ede0]/60">
           {tab.shell}
         </span>
       </div>
@@ -143,17 +143,17 @@ function InstallCommand() {
         role="tabpanel"
         id={`install-panel-${tab.id}`}
         aria-labelledby={`install-tab-${tab.id}`}
-        className="flex items-start justify-between gap-4 border-b border-[rgba(244,241,234,0.14)] py-3.5"
+        className="flex items-start justify-between gap-4 border-b border-[rgba(244,237,224,0.14)] py-3.5"
       >
-        <code className="term break-all text-[12.5px] text-[#dbe4f5] sm:text-[13.5px]">
-          <span className="text-[#b8964b]" aria-hidden="true">
+        <code className="term break-all text-[12.5px] text-[#f4ede0] sm:text-[13.5px]">
+          <span className="text-[#e0a526]" aria-hidden="true">
             ${" "}
           </span>
           {display}
         </code>
         <CopyButton value={display} />
       </div>
-      {tab.note && <p className="mt-2 font-[family-name:var(--font-mono)] text-[10.5px] text-[#f4f1ea]/40">{tab.note}</p>}
+      {tab.note && <p className="mt-2 font-[family-name:var(--font-mono)] text-[10.5px] text-[#f4ede0]/60">{tab.note}</p>}
     </div>
   );
 }
@@ -206,10 +206,10 @@ function HeroVisual() {
       style={{ willChange: "transform" }}
     >
       {/* arch niche */}
-      <div className="arch absolute bottom-0 left-1/2 h-[440px] w-[300px] -translate-x-1/2 border border-[rgba(184,150,75,0.28)]" />
-      <div className="arch absolute bottom-0 left-1/2 h-[380px] w-[244px] -translate-x-1/2 border border-[rgba(244,241,234,0.08)]" />
+      <div className="arch absolute bottom-0 left-1/2 h-[440px] w-[300px] -translate-x-1/2 border border-[rgba(224,165,38,0.28)]" />
+      <div className="arch absolute bottom-0 left-1/2 h-[380px] w-[244px] -translate-x-1/2 border border-[rgba(244,237,224,0.08)]" />
       {/* radiating rays behind the statue */}
-      <svg className="absolute bottom-6 left-1/2 h-[420px] w-[420px] -translate-x-1/2 text-[#b8964b]" viewBox="0 0 420 420" fill="none" aria-hidden="true">
+      <svg className="absolute bottom-6 left-1/2 h-[420px] w-[420px] -translate-x-1/2 text-[#e0a526]" viewBox="0 0 420 420" fill="none" aria-hidden="true">
         {Array.from({ length: 24 }, (_, i) => {
           const a = (i / 24) * Math.PI * 2;
           const r = (n: number) => Math.round(n * 100) / 100;
@@ -225,10 +225,10 @@ function HeroVisual() {
 
       <Column
         order="ionic"
-        className="relative z-10 h-[400px] w-[220px] text-[#b8964b]"
+        className="relative z-10 h-[400px] w-[220px] text-[#e0a526]"
         style={{ filter: "drop-shadow(0 20px 30px rgba(0,0,0,0.35))" }}
       />
-      <div className="absolute bottom-0 left-1/2 h-[2px] w-[260px] -translate-x-1/2 bg-gradient-to-r from-transparent via-[#b8964b]/60 to-transparent" />
+      <div className="absolute bottom-0 left-1/2 h-[2px] w-[260px] -translate-x-1/2 bg-gradient-to-r from-transparent via-[#e0a526]/60 to-transparent" />
     </div>
   );
 }
@@ -238,14 +238,14 @@ export function Hero() {
     <section
       id="top"
       className="zone-dark grain relative overflow-hidden bg-[var(--surface)] pb-16 pt-[calc(var(--nav-h)+2.5rem)] sm:pb-24"
-      style={{ ["--art-fill" as string]: "#b8964b" }}
+      style={{ ["--art-fill" as string]: "#e0a526" }}
     >
       <GoldDust />
       <div className="container-x relative z-10">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
           <div className="flex flex-col items-start gap-8 pt-6 lg:pt-0">
-            <p className="eyebrow flex items-center gap-3 text-[#b8964b]">
-              <span className="inline-block h-px w-8 bg-[#b8964b]" aria-hidden="true" />
+            <p className="eyebrow flex items-center gap-3 text-[#e0a526]">
+              <span className="inline-block h-px w-8 bg-[#e0a526]" aria-hidden="true" />
               Free &amp; open source · BYOK
             </p>
 
@@ -257,14 +257,14 @@ export function Hero() {
                 <span className="mask-inner block">own keys.</span>
               </span>
               <span className="mask">
-                <span className="mask-inner block text-[#b8964b]">Command</span>
+                <span className="mask-inner block text-[#e0a526]">Command</span>
               </span>
               <span className="mask">
-                <span className="mask-inner block text-[#b8964b]">everything.</span>
+                <span className="mask-inner block text-[#e0a526]">everything.</span>
               </span>
             </h1>
 
-            <p className="lede max-w-[46ch] text-[#f4f1ea]/70">
+            <p className="lede max-w-[46ch] text-[#f4ede0]/70">
               Nexus is a free, open-source CLI harness that runs on your keys, on your
               machine. Any provider. One terminal.
             </p>
@@ -282,14 +282,14 @@ export function Hero() {
                   href={LINKS.repo}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn btn-outline !text-[#f4f1ea]"
+                  className="btn btn-outline !text-[#f4ede0]"
                 >
                   View on GitHub
                 </a>
               </Magnetic>
             </div>
 
-            <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.24em] text-[#f4f1ea]/40">
+            <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.24em] text-[#f4ede0]/60">
               Free. Open source. Your keys.
             </p>
           </div>

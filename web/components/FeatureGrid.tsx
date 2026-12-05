@@ -59,7 +59,7 @@ export function FeatureGrid() {
         <div className="mb-14 flex flex-col gap-6 lg:mb-20 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-[560px]">
             <p className="eyebrow mb-4 flex items-center gap-3">
-              <span className="inline-block h-px w-8 bg-[var(--gold)]" aria-hidden="true" />
+              <span className="inline-block h-px w-8 bg-[var(--saffron)]" aria-hidden="true" />
               Six movements
             </p>
             <h2 className="display display-lg">
@@ -83,7 +83,7 @@ export function FeatureGrid() {
             <div className="relative flex h-full w-px flex-col items-center">
               <div className="absolute inset-0 w-px bg-[var(--rule)]" aria-hidden="true" />
               <div
-                className="absolute top-0 w-px origin-top bg-[var(--gold)] transition-[height] duration-300 ease-out"
+                className="absolute top-0 w-px origin-top bg-[var(--saffron)] transition-[height] duration-300 ease-out"
                 style={{ height: `${progress * 100}%` }}
                 aria-hidden="true"
               />
@@ -92,7 +92,7 @@ export function FeatureGrid() {
                   key={f.number}
                   className={`absolute flex h-6 w-6 items-center justify-center rounded-full border font-[family-name:var(--font-mono)] text-[9px] transition-colors duration-300 ${
                     i <= active
-                      ? "border-[var(--gold)] bg-[var(--surface-raised)] text-[var(--ink)]"
+                      ? "border-[var(--saffron)] bg-[var(--surface-raised)] text-[var(--ink)]"
                       : "border-[var(--rule)] bg-[var(--surface-raised)] text-[var(--ink-faint)]"
                   }`}
                   style={{ top: `calc(${(i / (FEATURES.length - 1)) * 100}% - 12px)` }}
@@ -114,7 +114,7 @@ export function FeatureGrid() {
                 >
                   <div className="min-w-0">
                     <div className="mb-3 flex items-center gap-3">
-                      <span className="font-[family-name:var(--font-display)] text-[13px] tracking-[0.2em] text-[var(--gold)]">
+                      <span className="font-[family-name:var(--font-display)] text-[13px] tracking-[0.2em] text-[var(--saffron-deep)]">
                         {f.number}
                       </span>
                       <span className="h-px w-6 bg-[var(--rule-strong)]" aria-hidden="true" />
@@ -140,10 +140,10 @@ export function FeatureGrid() {
                     />
                     <FeatureArt
                       name={f.art}
-                      className="relative z-10 h-auto w-full max-w-[240px] text-[var(--ink)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                      className="relative z-10 h-auto w-full max-w-[240px] text-[var(--purple)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
                     />
                     <span
-                      className="pointer-events-none absolute inset-x-6 bottom-3 h-px bg-gradient-to-r from-transparent via-[var(--rule-gold)] to-transparent"
+                      className="pointer-events-none absolute inset-x-6 bottom-3 h-px bg-gradient-to-r from-transparent via-[var(--rule-accent)] to-transparent"
                       aria-hidden="true"
                     />
                   </div>

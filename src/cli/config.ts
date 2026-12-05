@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs"
+import { existsSync, readFileSync, writeFileSync, mkdirSync, chmodSync } from "node:fs"
 import { homedir } from "node:os"
 import { dirname, isAbsolute, join, resolve } from "node:path"
 import { getCredential } from "./credentials"
@@ -177,6 +177,12 @@ export function saveConfig(partial: Partial<NexusConfig>, path = defaultConfigPa
   }
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, JSON.stringify(next, null, 2) + "\n", { mode: 0o600 })
+  // mode is only honored on create; tighten an existing world-readable file.
+  try {
+    chmodSync(path, 0o600)
+  } catch {
+    /* best effort on filesystems without POSIX modes */
+  }
 }
 
 /** Prefer the smallest suggested model for the active preset, never another provider's model. */

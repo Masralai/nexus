@@ -154,8 +154,8 @@ export function MotionProvider() {
 
           // section background scrubbing between zones
           gsap.utils.toArray<HTMLElement>("[data-bg-scrub]").forEach((el) => {
-            const from = el.dataset.bgFrom ?? "#f4f1ea";
-            const to = el.dataset.bgTo ?? "#06143a";
+            const from = el.dataset.bgFrom ?? "#f4ede0";
+            const to = el.dataset.bgTo ?? "#2b1230";
             gsap.fromTo(
               el,
               { backgroundColor: from },

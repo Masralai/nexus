@@ -11,6 +11,7 @@ import {
   advertisedUrl,
   generateToken,
   removeServiceInfo,
+  resolveRequestBaseUrl,
   writeServiceInfo,
   type ServiceInfo,
 } from "./state"
@@ -33,6 +34,10 @@ export interface StartServerOptions {
   /** Override global config and credentials paths (tests, isolated clients). */
   configPath?: string
   credentialsPath?: string
+  /** Extra non-loopback hosts accepted in the Host header (DNS-rebinding guard). */
+  allowedHosts?: string[]
+  /** Allow registering MCP servers over HTTP (spawns their command). Off by default. */
+  allowRemoteMcpConfig?: boolean
 }
 
 export interface ServerHandle {
@@ -84,6 +89,7 @@ export async function startServer(options: StartServerOptions = {}): Promise<Ser
   const version = options.version ?? "0.1.0"
   const startedAt = new Date().toISOString()
   let url = ""
+  let lastRequestUrl: string | undefined
 
   const fetch = createRouter({
     service,
@@ -91,12 +97,19 @@ export async function startServer(options: StartServerOptions = {}): Promise<Ser
     config: options.config,
     defaultCwd,
     tickets,
+    allowedHosts: options.allowedHosts,
+    allowRemoteMcpConfig: options.allowRemoteMcpConfig,
     configPath: options.configPath,
     credentialsPath: options.credentialsPath,
+    onRequest: (req) => {
+      // Track the address the caller actually reached us on so `/api/info`
+      // reports a usable URL behind tunnels and port-forwards.
+      lastRequestUrl = resolveRequestBaseUrl(req, url, options.allowedHosts)
+    },
     info: () => ({
       version,
-      url,
-      urls: [url],
+      url: lastRequestUrl ?? url,
+      urls: [lastRequestUrl ?? url],
       pid: process.pid,
       startedAt,
       paths: { tmp: process.env.TMPDIR ?? "/tmp" },

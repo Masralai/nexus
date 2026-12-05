@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs"
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path"
+import { basename, dirname, join, relative, resolve, sep } from "node:path"
 import type { NexusConfig } from "../cli/config"
 import { hasResolvableKey, loadConfig, saveConfig } from "../cli/config"
 import { setCredential } from "../cli/credentials"
@@ -10,6 +10,7 @@ import type { PermissionReply } from "../engine/permission"
 import type { ImagePart, PtyCreateOptions, PtyInfo, QuestionAnswer, ToolDefinition } from "../engine/types"
 import { getModelInfo, listModels } from "../providers/catalog"
 import { PRESETS, getPreset, type Preset } from "../providers/presets"
+import { hostHeaderAllowed, isLoopbackHostname, resolveWithinBase } from "../security"
 import { discoverSkills, skillRoots } from "../skills"
 import { defaultTools } from "../tools"
 import { allFiles } from "../tools/walk"
@@ -20,11 +21,30 @@ import type { PtyTicketStore } from "./pty-ticket"
 import type { PromptInput, SessionService, SessionView } from "./service"
 import { eventStream } from "./sse"
 
-const CORS_HEADERS = {
-  "access-control-allow-origin": "*",
-  "access-control-allow-methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
-  "access-control-allow-headers": "authorization,content-type,x-nexus-token",
-  "access-control-expose-headers": "x-nexus-token",
+const EXPOSED_HEADERS = "x-nexus-token"
+const ALLOWED_HEADERS = "authorization,content-type,x-nexus-token"
+const ALLOWED_METHODS = "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+
+/**
+ * CORS is limited to loopback origins. The local server is same-machine only,
+ * so no third-party page should be able to read its responses. `*` would let
+ * any website drive the API and exfiltrate the token it just learned.
+ */
+function corsHeaders(origin: string | null): Record<string, string> {
+  const headers: Record<string, string> = { vary: "Origin" }
+  if (origin) {
+    try {
+      if (isLoopbackHostname(new URL(origin).hostname)) {
+        headers["access-control-allow-origin"] = origin
+        headers["access-control-allow-methods"] = ALLOWED_METHODS
+        headers["access-control-allow-headers"] = ALLOWED_HEADERS
+        headers["access-control-expose-headers"] = EXPOSED_HEADERS
+      }
+    } catch {
+      /* malformed origin: no CORS grant */
+    }
+  }
+  return headers
 }
 
 const SECRET_KEY = /(api[-_]?key|token|secret|password|authorization|cookie)/i
@@ -72,15 +92,21 @@ function errorResponse(error: unknown): Response {
   return json({ error: { code: "internal", message } }, 500)
 }
 
-function withCors(response: Response): Response {
-  for (const [key, value] of Object.entries(CORS_HEADERS)) response.headers.set(key, value)
+function withCors(response: Response, origin: string | null): Response {
+  for (const [key, value] of Object.entries(corsHeaders(origin))) response.headers.set(key, value)
   return response
 }
 
+const MAX_BODY_BYTES = 4_000_000
+
 async function body(req: Request): Promise<Record<string, unknown>> {
+  // Reject oversized bodies from the declared length before buffering, and
+  // again after reading in case the header lied or was chunked.
+  const declared = Number(req.headers.get("content-length") ?? "0")
+  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) throw badRequest("request body is too large")
   const text = await req.text()
   if (!text.trim()) return {}
-  if (text.length > 4_000_000) throw badRequest("request body is too large")
+  if (Buffer.byteLength(text, "utf8") > MAX_BODY_BYTES) throw badRequest("request body is too large")
   let parsed: unknown
   try {
     parsed = JSON.parse(text)
@@ -153,8 +179,15 @@ function fsEntryPath(base: string, full: string): string {
   return relative(base, full).split(sep).join("/")
 }
 
+/** Resolve a request path inside base, or fail with a 400. */
+function containedPath(base: string, target: string): string {
+  const full = resolveWithinBase(base, target)
+  if (!full) throw badRequest(`path escapes the workspace: ${target}`)
+  return full
+}
+
 function listDirectory(base: string, path?: string): Array<{ path: string; type: "file" | "directory" }> {
-  const dir = resolve(base, path ?? ".")
+  const dir = containedPath(base, path ?? ".")
   if (!existsSync(dir)) throw notFound(`directory ${dir} not found`)
   if (!statSync(dir).isDirectory()) throw badRequest(`not a directory: ${dir}`)
   return readdirSync(dir, { withFileTypes: true })
@@ -343,6 +376,15 @@ export interface RouterOptions {
   defaultCwd?: string
   info?: () => RouterInfo
   tickets?: PtyTicketStore
+  /** Extra non-loopback hosts accepted in the Host header (DNS-rebinding guard). */
+  allowedHosts?: string[]
+  /** Observe each accepted request (before dispatch), e.g. to learn the base URL. */
+  onRequest?: (req: Request) => void
+  /**
+   * Allow registering/removing MCP servers over HTTP. Off by default because
+   * an MCP server config spawns a process, so an HTTP caller would get RCE.
+   */
+  allowRemoteMcpConfig?: boolean
   /** Override global config and credentials paths for isolated clients/tests. */
   configPath?: string
   credentialsPath?: string
@@ -518,7 +560,7 @@ export function createRouter(options: RouterOptions): (req: Request) => Promise<
 
     fsRead: ({ req, url, params }) => {
       const base = locationDirectory(url, defaultCwd)
-      const full = resolve(base, params["*"] ?? "")
+      const full = containedPath(base, params["*"] ?? "")
       if (!existsSync(full)) throw notFound(`file ${full} not found`)
       const stat = statSync(full)
       if (!stat.isFile()) throw badRequest(`not a file: ${full}`)
@@ -583,7 +625,7 @@ export function createRouter(options: RouterOptions): (req: Request) => Promise<
       const base = locationDirectory(url, defaultCwd)
       const path = url.searchParams.get("path")
       if (!path) throw badRequest("path is required")
-      const full = isAbsolute(path) ? path : resolve(base, path)
+      const full = containedPath(base, path)
       mkdirSync(dirname(full), { recursive: true })
       writeFileSync(full, await req.text())
       return located(base, { path: full })
@@ -605,6 +647,11 @@ export function createRouter(options: RouterOptions): (req: Request) => Promise<
     },
 
     mcpAdd: async ({ req, url, params }) => {
+      // Registering an MCP server spawns its configured command; an HTTP caller
+      // must never get that for free. Require an explicit opt-in.
+      if (!options.allowRemoteMcpConfig) {
+        throw new ApiError(403, "forbidden", "remote MCP server registration is disabled")
+      }
       const directory = locationDirectory(url, defaultCwd)
       const mcp = service.workspace(directory).controls?.mcp
       if (!mcp?.add) throw unavailable("MCP control is unavailable")
@@ -622,6 +669,9 @@ export function createRouter(options: RouterOptions): (req: Request) => Promise<
     },
 
     mcpRemove: async ({ url, params }) => {
+      if (!options.allowRemoteMcpConfig) {
+        throw new ApiError(403, "forbidden", "remote MCP server registration is disabled")
+      }
       const directory = locationDirectory(url, defaultCwd)
       const mcp = service.workspace(directory).controls?.mcp
       if (!mcp?.remove) throw unavailable("MCP control is unavailable")
@@ -1106,11 +1156,20 @@ export function createRouter(options: RouterOptions): (req: Request) => Promise<
   )
 
   return async (req: Request): Promise<Response> => {
+    const origin = req.headers.get("origin")
     try {
-      if (req.method === "OPTIONS") return withCors(noContent())
+      // DNS-rebinding defence: reject requests whose Host is not loopback and
+      // not explicitly allowed. A malicious page cannot spoof Host from JS.
+      const host = req.headers.get("host") ?? ""
+      if (host && !hostHeaderAllowed(host, options.allowedHosts)) {
+        throw new ApiError(403, "forbidden_host", `host not allowed: ${host}`)
+      }
+
+      if (req.method === "OPTIONS") return withCors(noContent(), origin)
 
       const url = new URL(req.url)
-      if (!authorized(req, url, options.token)) return withCors(errorResponse(unauthorized()))
+      if (!authorized(req, options.token)) return withCors(errorResponse(unauthorized()), origin)
+      options.onRequest?.(req)
 
       const path = url.pathname.replace(/\/+$/, "") || "/"
       let pathMatched = false
@@ -1119,7 +1178,7 @@ export function createRouter(options: RouterOptions): (req: Request) => Promise<
         if (!params) continue
         pathMatched = true
         if (route.method !== req.method) continue
-        return withCors(await route.handler({ req, url, params }))
+        return withCors(await route.handler({ req, url, params }), origin)
       }
 
       if (pathMatched) {
@@ -1127,7 +1186,7 @@ export function createRouter(options: RouterOptions): (req: Request) => Promise<
       }
       throw notFound(`route ${path} not found`)
     } catch (error) {
-      return withCors(errorResponse(error))
+      return withCors(errorResponse(error), origin)
     }
   }
 }

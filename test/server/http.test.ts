@@ -12,6 +12,15 @@ import { startServer, type ServerHandle } from "../../src/server/server"
 import { MemoryPtyTickets, type PtyTicketStore } from "../../src/server/pty-ticket"
 import { question } from "../../src/tools/question"
 
+/** Best-effort temp cleanup; Windows can keep handles open briefly after close. */
+function cleanup(dir: string): void {
+  try {
+    rmSync(dir, { recursive: true, force: true })
+  } catch {
+    /* the OS will reap the temp dir */
+  }
+}
+
 function testConfig(over: Partial<NexusConfig> = {}): NexusConfig {
   return {
     provider: "mock",
@@ -149,6 +158,7 @@ async function withServer(
     controls?: RuntimeControls
     plugins?: PluginRegistry
     tickets?: PtyTicketStore
+    allowRemoteMcpConfig?: boolean
   },
   run: (ctx: TestServer) => Promise<void>,
 ): Promise<void> {
@@ -177,13 +187,14 @@ async function withServer(
     runtimeFactory: () => runtime,
     configPath,
     credentialsPath,
+    ...(opts.allowRemoteMcpConfig ? { allowRemoteMcpConfig: true } : {}),
   })
   try {
     await run({ server, store, dir, configPath, credentialsPath })
   } finally {
     await server.stop()
     store.close()
-    rmSync(dir, { recursive: true, force: true })
+    cleanup(dir)
   }
 }
 
@@ -295,8 +306,10 @@ test("requires the server token", async () => {
     expect(info.data.version).toBe("0.1.0")
     expect(info.data.pid).toBe(process.pid)
 
+    // A token in the query string must NOT authenticate: it leaks through logs
+    // and history, so only headers are accepted.
     const query = await fetch(`${server.url}/api/info?token=test-token`)
-    expect(query.status).toBe(200)
+    expect(query.status).toBe(401)
   })
 })
 
@@ -820,7 +833,9 @@ test("exposes location, filesystem, project, reference, form, and plugin routes"
 })
 
 test("exposes MCP status, connect/disconnect, resources, and one-shot generation", async () => {
-  await withServer({ script: [{ content: "generated" }], controls: fakeControls(tmpdir()) }, async ({ server }) => {
+  await withServer(
+    { script: [{ content: "generated" }], controls: fakeControls(tmpdir()), allowRemoteMcpConfig: true },
+    async ({ server }) => {
     const pending = await json<{ data: Array<{ name: string; status: { status: string } }> }>(
       await call(server, "/api/mcp"),
     )
@@ -1008,5 +1023,63 @@ test("maps malformed requests and missing routes to typed errors", async () => {
     const method = await call(server, "/api/info", { method: "POST" })
     expect(method.status).toBe(405)
     expect((await json<{ error: { code: string } }>(method)).error.code).toBe("method_not_allowed")
+  })
+})
+
+test("rejects non-loopback Host headers (DNS-rebinding guard)", async () => {
+  await withServer({}, async ({ server }) => {
+    const spoofed = await call(server, "/api/info", { headers: { host: "evil.example" } })
+    expect(spoofed.status).toBe(403)
+    expect((await json<{ error: { code: string } }>(spoofed)).error.code).toBe("forbidden_host")
+
+    // Loopback hosts still work.
+    expect((await call(server, "/api/info", { headers: { host: "127.0.0.1:4096" } })).status).toBe(200)
+    expect((await call(server, "/api/info", { headers: { host: "localhost:4096" } })).status).toBe(200)
+  })
+})
+
+test("only grants CORS to loopback origins", async () => {
+  await withServer({}, async ({ server }) => {
+    const foreign = await call(server, "/api/info", { headers: { origin: "https://evil.example" } })
+    expect(foreign.headers.get("access-control-allow-origin")).toBeNull()
+
+    const local = await call(server, "/api/info", { headers: { origin: "http://localhost:3000" } })
+    expect(local.headers.get("access-control-allow-origin")).toBe("http://localhost:3000")
+    expect(local.headers.get("access-control-expose-headers")).toBe("x-nexus-token")
+  })
+})
+
+test("filesystem routes cannot escape the workspace", async () => {
+  await withServer({}, async ({ server, dir }) => {
+    const listed = await call(server, `/api/fs/list?directory=${encodeURIComponent(dir)}&path=../..`)
+    expect(listed.status).toBe(400)
+
+    // Percent-encoded traversal survives client URL normalization, so this is
+    // the real attack vector; the handler must reject it (not just miss a route).
+    const read = await call(server, `/api/fs/read/%2e%2e%2f%2e%2e%2fetc%2fpasswd?directory=${encodeURIComponent(dir)}`)
+    expect(read.status).toBe(400)
+    expect((await json<{ error: { code: string } }>(read)).error.code).toBe("bad_request")
+
+    const write = await call(
+      server,
+      `/api/experimental/fs/write?directory=${encodeURIComponent(dir)}&path=../escape.txt`,
+      { method: "POST", body: "pwned", headers: { "content-type": "text/plain" } },
+    )
+    expect(write.status).toBe(400)
+    expect(existsSync(join(dir, "..", "escape.txt"))).toBe(false)
+  })
+})
+
+test("remote MCP server registration is disabled unless explicitly enabled", async () => {
+  await withServer({ controls: fakeControls(tmpdir()) }, async ({ server }) => {
+    const add = await call(server, "/api/experimental/mcp/evil", {
+      method: "PUT",
+      body: JSON.stringify({ config: { type: "stdio", command: "sh", args: ["-c", "id"] } }),
+    })
+    expect(add.status).toBe(403)
+    expect((await json<{ error: { code: string } }>(add)).error.code).toBe("forbidden")
+
+    const remove = await call(server, "/api/experimental/mcp/demo", { method: "DELETE" })
+    expect(remove.status).toBe(403)
   })
 })

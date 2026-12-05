@@ -27,13 +27,13 @@ const SCRIPT: Line[] = [
 ];
 
 const KIND_CLASS: Record<Line["kind"], string> = {
-  prompt: "text-[#b8964b]",
-  command: "text-[#f4f1ea]",
-  tool: "text-[#8fb3f0]",
-  ok: "text-[#7fae7a]",
-  note: "text-[#f4f1ea]/50",
-  stream: "text-[#dbe4f5]",
-  comment: "text-[#f4f1ea]/40 italic",
+  prompt: "text-[#e0a526]",
+  command: "text-[#f4ede0]",
+  tool: "text-[#c6a9ce]",
+  ok: "text-[#8fcb86]",
+  note: "text-[#f4ede0]/60",
+  stream: "text-[#f4ede0]",
+  comment: "text-[#f4ede0]/60 italic",
 };
 
 export function TerminalDemo() {
@@ -108,10 +108,10 @@ export function TerminalDemo() {
       <div className="container-x relative z-10">
         <div className="mb-10 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="eyebrow mb-3 text-[#b8964b]">Live session</p>
-            <h2 className="display display-lg max-w-[16ch] text-[#f4f1ea]">A real turn, played back.</h2>
+            <p className="eyebrow mb-3 text-[#e0a526]">Live session</p>
+            <h2 className="display display-lg max-w-[16ch] text-[#f4ede0]">A real turn, played back.</h2>
           </div>
-          <p className="lede max-w-[34ch] text-[#f4f1ea]/60">
+          <p className="lede max-w-[34ch] text-[#f4ede0]/60">
             This is a scripted loop, not a video. Every line maps to something the
             harness actually does.
           </p>
@@ -125,10 +125,10 @@ export function TerminalDemo() {
                 <span className="term-dot" />
                 <span className="term-dot" />
               </div>
-              <span className="font-[family-name:var(--font-mono)] text-[10.5px] uppercase tracking-[0.22em] text-[#f4f1ea]/45">
+              <span className="font-[family-name:var(--font-mono)] text-[10.5px] uppercase tracking-[0.22em] text-[#f4ede0]/60">
                 nexus — ~/workspace
               </span>
-              <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[#7fae7a]">
+              <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[#8fcb86]">
                 {done ? "idle" : "running"}
               </span>
             </div>
@@ -136,29 +136,29 @@ export function TerminalDemo() {
             <div className="term min-h-[360px] px-5 py-5 sm:min-h-[420px]" role="log" aria-live="off">
               {lines.map((l, i) => (
                 <div key={i} className="flex gap-2.5 py-[3px]">
-                  <span className="select-none text-[#f4f1ea]/25" aria-hidden="true">
+                  <span className="select-none text-[#f4ede0]/60" aria-hidden="true">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className={`min-w-0 break-words ${KIND_CLASS[l.kind]}`}>
-                    {l.kind === "stream" && <span className="text-[#b8964b]">│ </span>}
+                    {l.kind === "stream" && <span className="text-[#e0a526]">│ </span>}
                     {l.text}
                   </span>
                 </div>
               ))}
               {!done && (
-                <div className="mt-2 flex items-center gap-2 text-[#b8964b]">
-                  <span className="text-[#f4f1ea]/40">›</span>
+                <div className="mt-2 flex items-center gap-2 text-[#e0a526]">
+                  <span className="text-[#f4ede0]/60">›</span>
                   <span>{typing}</span>
                   <span className="term-caret" aria-hidden="true" />
                 </div>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(244,241,234,0.1)] px-5 py-3">
-              <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[#f4f1ea]/35">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(244,237,224,0.1)] px-5 py-3">
+              <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[#f4ede0]/60">
                 keys read locally · nothing uploaded to a server
               </span>
-              <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[#f4f1ea]/35">
+              <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[#f4ede0]/60">
                 loop · pauses off-screen
               </span>
             </div>

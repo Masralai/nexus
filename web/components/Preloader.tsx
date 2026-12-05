@@ -114,13 +114,13 @@ export function Preloader() {
       aria-hidden="true"
       onClick={skip}
     >
-      <div className="intro-door--l absolute inset-y-0 left-0 w-1/2 bg-[#06143a]" />
-      <div className="intro-door--r absolute inset-y-0 right-0 w-1/2 bg-[#06143a]" />
+      <div className="intro-door--l absolute inset-y-0 left-0 w-1/2 bg-[#2b1230]" />
+      <div className="intro-door--r absolute inset-y-0 right-0 w-1/2 bg-[#2b1230]" />
 
       <div className="absolute inset-0 grid place-items-center">
         <div className="flex flex-col items-center gap-6 px-6 text-center">
           <svg
-            className="h-10 w-[240px] text-[#b8964b] sm:w-[320px]"
+            className="h-10 w-[240px] text-[#e0a526] sm:w-[320px]"
             viewBox="0 0 480 16"
             fill="none"
             aria-hidden="true"
@@ -138,7 +138,7 @@ export function Preloader() {
           </svg>
 
           <svg
-            className="intro-mono h-16 w-16 text-[#f4f1ea]"
+            className="intro-mono h-16 w-16 text-[#f4ede0]"
             viewBox="0 0 40 40"
             fill="none"
             stroke="currentColor"
@@ -155,7 +155,7 @@ export function Preloader() {
             <path d="M26 31 H32" />
           </svg>
 
-          <span className="intro-wordmark font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.28em] text-[#b8964b]">
+          <span className="intro-wordmark font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.28em] text-[#e0a526]">
             Nexus
           </span>
         </div>
@@ -164,7 +164,7 @@ export function Preloader() {
       <button
         type="button"
         onClick={skip}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[#f4f1ea]/45 hover:text-[#f4f1ea]/80"
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[#f4ede0]/60 hover:text-[#f4ede0]/80"
       >
         Skip intro
       </button>

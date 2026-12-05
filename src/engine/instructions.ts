@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs"
 import { homedir } from "node:os"
 import { dirname, isAbsolute, join, resolve } from "node:path"
+import { assertSafeHttpUrl, safeFetch } from "../security"
 
 export interface InstructionFile {
   path: string
@@ -142,7 +143,10 @@ export async function discoverInstructionsWithUrls(
   for (const url of remote) {
     try {
       const fetchImpl = opts.fetchImpl ?? fetch
-      const res = await fetchImpl(url, { signal: AbortSignal.timeout(5_000) })
+      // Reject loopback/private/metadata targets so a hostile repo config
+      // cannot turn instruction loading into SSRF.
+      assertSafeHttpUrl(url)
+      const res = await safeFetch(url, { signal: AbortSignal.timeout(5_000) }, { fetchImpl })
       if (!res.ok) continue
       const text = (await res.text()).slice(0, MAX_BYTES)
       files.push({ path: url, content: text })

@@ -29,20 +29,25 @@ function basic(req: Request): string | undefined {
   }
 }
 
-/** Token from a bearer/basic header, the private header, or the SSE query parameter. */
-export function requestToken(req: Request, url: URL): string | undefined {
+/**
+ * Token from a bearer/basic header or the private header.
+ *
+ * Query-string tokens are intentionally NOT accepted: they leak through
+ * browser history, proxy logs, and Referer headers. SSE and WebSocket clients
+ * send the header (fetch) or use a single-use connect ticket instead.
+ */
+export function requestToken(req: Request): string | undefined {
   return (
     bearer(req) ??
     basic(req) ??
     req.headers.get("x-nexus-token") ??
-    url.searchParams.get("token") ??
     undefined
   )
 }
 
 /** Empty server tokens disable auth; generated tokens are non-empty in normal use. */
-export function authorized(req: Request, url: URL, token: string): boolean {
+export function authorized(req: Request, token: string): boolean {
   if (!token) return true
-  const supplied = requestToken(req, url)
+  const supplied = requestToken(req)
   return Boolean(supplied && safeEqual(supplied, token))
 }

@@ -1,13 +1,19 @@
 import { extname } from "node:path"
 import type { CommandHookConfig } from "../cli/config"
 
+function shellQuote(value: string): string {
+  // Single quotes stop every expansion ($(), backticks, $VAR). Embedded single
+  // quotes are closed, escaped, and reopened as '\''.
+  return `'${value.replace(/'/g, `'\\''`)}'`
+}
+
 function commandFor(cfg: CommandHookConfig, file: string): string[] {
   if (Array.isArray(cfg.command)) {
     const args = cfg.command.map((part) => part.replaceAll("{file}", file))
     return args.some((part) => part.includes(file)) ? args : [...args, file]
   }
   const command = cfg.command.replaceAll("{file}", file)
-  return ["bash", "-lc", command.includes(file) ? command : `${command} ${JSON.stringify(file)}`]
+  return ["bash", "-lc", command.includes(file) ? command : `${command} ${shellQuote(file)}`]
 }
 
 async function runHook(

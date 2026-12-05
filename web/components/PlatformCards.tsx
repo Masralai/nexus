@@ -44,7 +44,7 @@ export function PlatformCards() {
       <div className="container-x">
         <div className="max-w-[640px]">
           <p className="eyebrow mb-4 flex items-center gap-3">
-            <span className="inline-block h-px w-8 bg-[var(--gold)]" aria-hidden="true" />
+            <span className="inline-block h-px w-8 bg-[var(--saffron)]" aria-hidden="true" />
             Install
           </p>
           <h2 className="display display-lg">
@@ -119,7 +119,7 @@ export function PlatformCards() {
 
 function CopyButtonOnLight({ value }: { value: string }) {
   return (
-    <div className="[&_button]:border-[var(--rule-strong)] [&_button]:text-[var(--ink-muted)] [&_button]:hover:border-[var(--gold)] [&_button]:hover:text-[var(--ink-strong)]">
+    <div className="[&_button]:border-[var(--rule-strong)] [&_button]:text-[var(--ink-muted)] [&_button]:hover:border-[var(--saffron)] [&_button]:hover:text-[var(--ink-strong)]">
       <CopyButton value={value} />
     </div>
   );

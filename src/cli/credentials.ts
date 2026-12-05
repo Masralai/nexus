@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 
@@ -27,6 +27,13 @@ export function loadCredentials(path = defaultCredentialsPath()): CredentialsFil
 export function saveCredentials(creds: CredentialsFile, path = defaultCredentialsPath()): void {
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, JSON.stringify(creds, null, 2) + "\n", { mode: 0o600 })
+  // writeFileSync only applies mode when it creates the file; re-assert so an
+  // existing file with looser permissions is tightened too.
+  try {
+    chmodSync(path, 0o600)
+  } catch {
+    /* best effort on filesystems without POSIX modes */
+  }
 }
 
 export function setCredential(

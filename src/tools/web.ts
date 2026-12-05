@@ -1,4 +1,5 @@
 import type { Tool } from "../engine/types"
+import { assertSafeHttpUrl, safeFetch } from "../security"
 
 const MAX_OUTPUT = 32_000
 const MAX_SEARCH_RESULTS = 5
@@ -89,15 +90,12 @@ export const webfetch: Tool = {
     if (!url) return { ok: false, output: "", error: "url is required" }
     let target: URL
     try {
-      target = new URL(url)
-    } catch {
-      return { ok: false, output: "", error: `invalid url: ${url}` }
-    }
-    if (target.protocol !== "http:" && target.protocol !== "https:") {
-      return { ok: false, output: "", error: "only http and https urls are supported" }
+      target = assertSafeHttpUrl(url)
+    } catch (error) {
+      return { ok: false, output: "", error: error instanceof Error ? error.message : String(error) }
     }
     try {
-      const res = await fetch(target, {
+      const res = await safeFetch(target, {
         headers: { "user-agent": "nexus/0.1 (+https://github.com/Masralai/nexus)" },
         signal: AbortSignal.timeout(20_000),
       })
@@ -131,7 +129,7 @@ export const websearch: Tool = {
     try {
       let results = await searchBrave(query, count, signal)
       if (results.length === 0) {
-        const res = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`, {
+        const res = await safeFetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`, {
           headers: { "user-agent": "Mozilla/5.0 (compatible; nexus/0.1)" },
           signal,
         })

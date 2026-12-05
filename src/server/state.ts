@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto"
 import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
+import { hostHeaderAllowed } from "../security"
 
 /** Version reported by the local service. Keep in sync with the CLI banner. */
 export const SERVER_VERSION = "0.1.0"
@@ -108,4 +109,31 @@ export async function waitForService(
 export function advertisedUrl(hostname: string, port: number): string {
   const host = hostname === "0.0.0.0" || hostname === "::" || hostname === "[::]" ? "127.0.0.1" : hostname
   return `http://${host}:${port}`
+}
+
+/**
+ * URL that this process should actually connect to. Prefers an explicit
+ * NEXUS_URL override, then the Host header of the first real request (so
+ * reverse tunnels and port-forwarding keep working), then the bind address.
+ * Each candidate passes the same loopback/Host allowlist as requests.
+ */
+export function resolveRequestBaseUrl(
+  req: Request,
+  fallback: string,
+  allowedHosts: readonly string[] = [],
+): string {
+  const explicit = process.env.NEXUS_URL?.trim()
+  if (explicit) {
+    try {
+      return new URL(explicit).toString()
+    } catch {
+      /* ignore malformed override */
+    }
+  }
+  const host = req.headers.get("host")
+  if (host && hostHeaderAllowed(host, allowedHosts)) {
+    const scheme = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || "http"
+    return `${scheme}://${host}`
+  }
+  return fallback
 }

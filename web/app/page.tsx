@@ -26,15 +26,15 @@ export default function Page() {
         <Hero />
         <TerminalDemo />
 
-        {/* scroll-scrubbed transition from deep-sea back into marble */}
+        {/* scroll-scrubbed transition from deep tyrian back into ivory */}
         <div
           data-bg-scrub
-          data-bg-from="#06143a"
-          data-bg-to="#f4f1ea"
+          data-bg-from="#2b1230"
+          data-bg-to="#f4ede0"
           aria-hidden="true"
-          className="h-24 w-full bg-[#06143a] sm:h-32"
+          className="h-24 w-full bg-[#2b1230] sm:h-32"
         />
-        <div className="zone-light bg-[#f4f1ea]" style={{ color: "#0b2a6f" }}>
+        <div className="zone-light bg-[#f4ede0]" style={{ color: "#2b1230" }}>
           <div className="container-x py-10">
             <MeanderStrip fade />
           </div>

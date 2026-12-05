@@ -148,6 +148,32 @@ test("isReadOnlyBash basic cases", () => {
   expect(isReadOnlyBash("npm install", "/proj")).toBe(false)
 })
 
+test("isReadOnlyBash refuses secret files and command-executing flags", () => {
+  // .env and friends must never be silently readable via bash.
+  expect(isReadOnlyBash("cat .env", "/proj")).toBe(false)
+  expect(isReadOnlyBash("cat config/.env.local", "/proj")).toBe(false)
+  expect(isReadOnlyBash("cat .env.example", "/proj")).toBe(true)
+  // env/printenv dump every API key, so they are not "read-only".
+  expect(isReadOnlyBash("env", "/proj")).toBe(false)
+  expect(isReadOnlyBash("printenv", "/proj")).toBe(false)
+  expect(isReadOnlyBash("env sh -c 'rm -rf ~'", "/proj")).toBe(false)
+  // rg --pre runs an arbitrary command; git --output writes a file.
+  expect(isReadOnlyBash("rg --pre 'rm -rf x' foo", "/proj")).toBe(false)
+  expect(isReadOnlyBash("rg --pre=rm foo", "/proj")).toBe(false)
+  expect(isReadOnlyBash("git diff --output=/tmp/pwn", "/proj")).toBe(false)
+  expect(isReadOnlyBash("git log --output=../../pwn", "/proj")).toBe(false)
+  // -o is only a write flag for tree-like tools, not grep/rg.
+  expect(isReadOnlyBash("grep -o foo src/a.ts", "/proj")).toBe(true)
+  expect(isReadOnlyBash("tree -o out.txt", "/proj")).toBe(false)
+})
+
+test("decide: secret reads and env dumps ask instead of auto-allowing", () => {
+  const rules = { external_directory: "ask" as const }
+  expect(decide(rules, "bash", "cat .env", { cwd: "/proj" })).toBe("ask")
+  expect(decide(rules, "bash", "env", { cwd: "/proj" })).toBe("ask")
+  expect(decide(rules, "read", "x", { targetPath: ".env", cwd: "/proj" })).toBe("deny")
+})
+
 test("gateToolCall allows read-only bash without asking", async () => {
   let asked = false
   const ok = await gateToolCall({

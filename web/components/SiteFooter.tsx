@@ -70,7 +70,7 @@ function GhostWordmark() {
         className="block whitespace-nowrap bg-clip-text text-center font-[family-name:var(--font-display)] text-[clamp(4.5rem,17vw,15rem)] font-semibold uppercase leading-[0.8] tracking-[0.02em] text-transparent"
         style={{
           backgroundImage:
-            "linear-gradient(180deg, #b8964b 0%, #b8964b 28%, rgba(244,241,234,0.07) 28%)",
+            "linear-gradient(180deg, #e0a526 0%, #e0a526 28%, rgba(244,237,224,0.07) 28%)",
           backgroundSize: "100% 220%",
           backgroundPosition: "0% 120%",
           WebkitBackgroundClip: "text",
@@ -94,12 +94,12 @@ export function SiteFooter() {
   return (
     <footer className="zone-dark grain relative overflow-hidden bg-[var(--surface-sunken)] pt-20">
       <div className="container-x relative z-10">
-        <div className="flex flex-col gap-10 border-b border-[rgba(244,241,234,0.1)] pb-12 md:flex-row md:items-start md:justify-between">
+        <div className="flex flex-col gap-10 border-b border-[rgba(244,237,224,0.1)] pb-12 md:flex-row md:items-start md:justify-between">
           <div>
-            <p className="font-[family-name:var(--font-display)] text-[16px] uppercase tracking-[0.24em] text-[#f4f1ea]">
+            <p className="font-[family-name:var(--font-display)] text-[16px] uppercase tracking-[0.24em] text-[#f4ede0]">
               Nexus
             </p>
-            <p className="mt-3 max-w-[34ch] font-[family-name:var(--font-mono)] text-[11px] leading-relaxed text-[#f4f1ea]/40">
+            <p className="mt-3 max-w-[34ch] font-[family-name:var(--font-mono)] text-[11px] leading-relaxed text-[#f4ede0]/60">
               A free, open-source BYOK CLI harness. Your terminal is the interface. Your
               keys never leave it.
             </p>
@@ -120,10 +120,10 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="flex flex-col gap-3 border-b border-[rgba(244,241,234,0.1)] py-6 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[#f4f1ea]/35 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[rgba(244,237,224,0.1)] py-6 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[#f4ede0]/60 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            License · <span className="text-[#b8964b]">{LICENSE}</span>{" "}
-            <span className="text-[#f4f1ea]/25">{"{{TODO: confirm license}}"}</span>
+            License · <span className="text-[#e0a526]">{LICENSE}</span>{" "}
+            <span className="text-[#f4ede0]/60">{"{{TODO: confirm license}}"}</span>
           </p>
           <p>No analytics. No trackers. No accounts.</p>
         </div>
@@ -134,7 +134,7 @@ export function SiteFooter() {
       </div>
 
       <div className="relative z-10 mt-6 flex flex-col items-center gap-2 pb-8 text-center">
-        <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.24em] text-[#f4f1ea]/25">
+        <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.24em] text-[#f4ede0]/60">
           Made for the terminal
         </span>
       </div>

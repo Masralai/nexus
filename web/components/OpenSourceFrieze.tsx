@@ -76,10 +76,10 @@ export function OpenSourceFrieze() {
       ref={sectionRef}
       id="open-source"
       className="zone-dark grain relative overflow-hidden bg-[var(--surface)] py-24 sm:py-32"
-      style={{ ["--art-fill" as string]: "#b8964b" }}
+      style={{ ["--art-fill" as string]: "#e0a526" }}
     >
       {/* perimeter meander frame (drawn on scroll) */}
-      <div className="pointer-events-none absolute inset-4 hidden text-[rgba(184,150,75,0.4)] sm:inset-6 md:block" aria-hidden="true">
+      <div className="pointer-events-none absolute inset-4 hidden text-[rgba(224,165,38,0.4)] sm:inset-6 md:block" aria-hidden="true">
         <svg className="h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
           <path
             className="frame-trace"
@@ -93,23 +93,23 @@ export function OpenSourceFrieze() {
 
       <div className="container-x relative z-10">
         <div className="mx-auto flex max-w-[760px] flex-col items-center text-center">
-          <p className="eyebrow mb-8 text-[#b8964b]">The public square</p>
+          <p className="eyebrow mb-8 text-[#e0a526]">The public square</p>
 
           <div className="relative flex w-full items-center justify-center">
             <LaurelWreath
               animate
-              className="pointer-events-none absolute left-1/2 top-1/2 h-[290px] w-[290px] -translate-x-1/2 -translate-y-1/2 text-[rgba(184,150,75,0.5)] sm:h-[360px] sm:w-[360px]"
+              className="pointer-events-none absolute left-1/2 top-1/2 h-[290px] w-[290px] -translate-x-1/2 -translate-y-1/2 text-[rgba(224,165,38,0.5)] sm:h-[360px] sm:w-[360px]"
             />
 
-            <h2 className="display relative z-10 text-[clamp(2.4rem,6vw,4.6rem)] leading-[0.96] text-[#f4f1ea]" data-carve>
+            <h2 className="display relative z-10 text-[clamp(2.4rem,6vw,4.6rem)] leading-[0.96] text-[#f4ede0]" data-carve>
               Free. Open. Yours.
             </h2>
           </div>
 
           <div className="mt-9 max-w-[56ch]">
-            <p className="lede text-[#f4f1ea]/70">
+            <p className="lede text-[#f4ede0]/70">
               Nexus is free and open source under{" "}
-              <span className="mono whitespace-nowrap text-[#b8964b]">{LICENSE}</span>. There
+              <span className="mono whitespace-nowrap text-[#e0a526]">{LICENSE}</span>. There
               are no tiers, no accounts, and no upsell. You pay only your own model
               provider for usage.
             </p>
@@ -125,7 +125,7 @@ export function OpenSourceFrieze() {
                 href={LINKS.repo}
                 target="_blank"
                 rel="noreferrer"
-                className="sheen group inline-flex items-center gap-2.5 bg-[#f4f1ea] px-6 py-3.5 font-[family-name:var(--font-mono)] text-[11px] font-semibold uppercase tracking-[0.2em] text-[#06143a] transition-colors hover:bg-white"
+                className="sheen group inline-flex items-center gap-2.5 bg-[#f4ede0] px-6 py-3.5 font-[family-name:var(--font-mono)] text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--purple)] transition-colors hover:bg-[var(--saffron)] hover:text-[var(--tyrian)]"
               >
                 <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true">
                   <path d="M8 .2a8 8 0 0 0-2.53 15.6c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2Z" />
@@ -146,43 +146,43 @@ export function OpenSourceFrieze() {
           </div>
         </div>
 
-        <div className="mx-auto mt-16 grid max-w-[820px] grid-cols-1 gap-px border border-[rgba(184,150,75,0.22)] bg-[rgba(184,150,75,0.18)] sm:grid-cols-2">
+        <div className="mx-auto mt-16 grid max-w-[820px] grid-cols-1 gap-px border border-[rgba(224,165,38,0.22)] bg-[rgba(224,165,38,0.18)] sm:grid-cols-2">
           <div className="bg-[var(--surface)] p-7 sm:p-8">
-            <h3 className="font-[family-name:var(--font-display)] text-[13px] uppercase tracking-[0.22em] text-[#b8964b]">
+            <h3 className="font-[family-name:var(--font-display)] text-[13px] uppercase tracking-[0.22em] text-[#e0a526]">
               Why open source
             </h3>
-            <p className="mt-3 text-[14.5px] leading-relaxed text-[#f4f1ea]/70">{WHY_OPEN[0]}</p>
+            <p className="mt-3 text-[14.5px] leading-relaxed text-[#f4ede0]/70">{WHY_OPEN[0]}</p>
           </div>
           <div className="bg-[var(--surface)] p-7 sm:p-8">
-            <h3 className="font-[family-name:var(--font-display)] text-[13px] uppercase tracking-[0.22em] text-[#b8964b]">
+            <h3 className="font-[family-name:var(--font-display)] text-[13px] uppercase tracking-[0.22em] text-[#e0a526]">
               No lock-in
             </h3>
-            <p className="mt-3 text-[14.5px] leading-relaxed text-[#f4f1ea]/70">{WHY_OPEN[1]}</p>
+            <p className="mt-3 text-[14.5px] leading-relaxed text-[#f4ede0]/70">{WHY_OPEN[1]}</p>
           </div>
         </div>
 
         {/* contributors strip — deliberate placeholder, no fake people */}
-        <div className="mx-auto mt-10 flex max-w-[820px] flex-wrap items-center justify-between gap-4 border-t border-[rgba(244,241,234,0.1)] pt-6">
-          <p className="font-[family-name:var(--font-mono)] text-[10.5px] uppercase tracking-[0.2em] text-[#f4f1ea]/35">
+        <div className="mx-auto mt-10 flex max-w-[820px] flex-wrap items-center justify-between gap-4 border-t border-[rgba(244,237,224,0.1)] pt-6">
+          <p className="font-[family-name:var(--font-mono)] text-[10.5px] uppercase tracking-[0.2em] text-[#f4ede0]/60">
             Contributors
           </p>
           <div className="flex items-center gap-2">
             {Array.from({ length: 5 }).map((_, i) => (
               <span
                 key={i}
-                className="grid h-9 w-9 place-items-center rounded-full border border-[rgba(184,150,75,0.3)] font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-widest text-[#f4f1ea]/30"
+                className="grid h-9 w-9 place-items-center rounded-full border border-[rgba(224,165,38,0.3)] font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-widest text-[#f4ede0]/60"
               >
                 —
               </span>
             ))}
-            <span className="ml-2 font-[family-name:var(--font-mono)] text-[10px] text-[#f4f1ea]/30">
+            <span className="ml-2 font-[family-name:var(--font-mono)] text-[10px] text-[#f4ede0]/60">
               {"{{TODO: contributor avatars / count}}"}
             </span>
           </div>
         </div>
 
         <div className="mt-14">
-          <MeanderFrame className="meander h-3 w-full text-[rgba(184,150,75,0.45)]" />
+          <MeanderFrame className="meander h-3 w-full text-[rgba(224,165,38,0.45)]" />
         </div>
       </div>
 
@@ -192,7 +192,7 @@ export function OpenSourceFrieze() {
           content: "";
           position: absolute;
           top: 0; bottom: 0; width: 40%;
-          background: linear-gradient(100deg, transparent, rgba(184,150,75,0.35), transparent);
+          background: linear-gradient(100deg, transparent, rgba(224,165,38,0.35), transparent);
           transform: translateX(-160%) skewX(-16deg);
           transition: transform 0.9s cubic-bezier(0.16,1,0.3,1);
           pointer-events: none;

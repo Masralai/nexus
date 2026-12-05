@@ -13,7 +13,7 @@ export function Faq() {
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div className="lg:sticky lg:top-[calc(var(--nav-h)+3rem)] lg:self-start">
             <p className="eyebrow mb-4 flex items-center gap-3">
-              <span className="inline-block h-px w-8 bg-[var(--gold)]" aria-hidden="true" />
+              <span className="inline-block h-px w-8 bg-[var(--saffron)]" aria-hidden="true" />
               Questions
             </p>
             <h2 className="display display-lg">

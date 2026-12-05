@@ -1,4 +1,5 @@
 import { isAbsolute, relative, resolve, sep } from "node:path"
+import { isProtectedSecretPath } from "../security"
 
 export type Decision = "allow" | "deny" | "ask"
 export type PermissionAction = Decision
@@ -97,19 +98,8 @@ export function decide(rules: PermissionRules, tool: string, reason: string, ctx
     // fall through to ask below if not explicitly allowed
   }
 
-  // default: read *.env denied (but *.env.example allowed)
-  if (tool === "read" && target) {
-    const base = target.split("/").pop() ?? target
-    if (base === ".env.example" || base.endsWith(".env.example")) {
-      // explicitly allowed
-    } else if (base === ".env" || base.startsWith(".env.") || base.includes(".env.")) {
-      // match "*.env" and "*.env.*"
-      if (/\.env(\.|$)/.test(base)) return "deny"
-    } else if (target.includes(".env")) {
-      // also catch paths like "a/.env" or "config/.env.local"
-      if (/(^|\/)\.env(\.|$|\/)/.test(target)) return "deny"
-    }
-  }
+  // default: reads of secret files are denied (but *.env.example is allowed)
+  if (tool === "read" && target && isProtectedSecretPath(target)) return "deny"
 
   if (ctx.outsideCwd) return "ask"
   if (tool === "bash" && isReadOnlyBash(reason, ctx.cwd)) return "allow"
@@ -241,8 +231,6 @@ const READ_ONLY_BASH = new Set([
   "id",
   "uname",
   "date",
-  "env",
-  "printenv",
   "echo",
   "rg",
   "grep",
@@ -256,16 +244,40 @@ const READ_ONLY_BASH = new Set([
   "basename",
   "dirname",
 ])
-const PATHLESS_READ_ONLY_BASH = new Set(["pwd", "whoami", "id", "uname", "date", "env", "printenv", "echo"])
+const PATHLESS_READ_ONLY_BASH = new Set(["pwd", "whoami", "id", "uname", "date"])
 const READ_ONLY_GIT_SUB = new Set(["status", "diff", "log", "show", "rev-parse", "blame", "shortlog", "describe", "ls-files", "ls-tree"])
 const GIT_PATH_FLAGS = new Set(["-C", "--git-dir", "--work-tree", "--namespace", "--exec-path"])
+// Flags on otherwise read-only tools that still execute a command or write a file.
+const DANGEROUS_FLAGS = new Set([
+  "--pre",
+  "--pre-glob",
+  "--output",
+  "--out",
+  "--output-file",
+  "--exec",
+  "--exec-batch",
+  "--extcmd",
+  "--host",
+])
+const DANGEROUS_FLAG_PREFIXES = ["--pre=", "--output=", "--out=", "--output-file=", "--exec=", "--host="]
+// `-o` writes a file for tree but only-matching for grep/rg, so it is per-command.
+const WRITES_OUTPUT_FLAG_CMDS = new Set(["tree", "du", "df", "ls"])
 
 function pathArgEscapes(arg: string, cwd?: string): boolean {
   if (!cwd) return arg.startsWith("/") || arg.startsWith("~") || arg.includes("..") || /^[A-Za-z]:[\\/]/.test(arg)
   return isOutsideCwd(cwd, arg)
 }
 
+function hasDangerousFlag(args: string[]): boolean {
+  for (const arg of args) {
+    if (DANGEROUS_FLAGS.has(arg)) return true
+    if (DANGEROUS_FLAG_PREFIXES.some((prefix) => arg.startsWith(prefix))) return true
+  }
+  return false
+}
+
 function bashArgsSafe(args: string[], cwd?: string, pathFrom = 0, skipFirstPositional = false): boolean {
+  if (hasDangerousFlag(args)) return false
   let skipped = false
   for (let i = pathFrom; i < args.length; i++) {
     const a = args[i]!
@@ -290,6 +302,11 @@ export function isReadOnlyBash(command: string, cwd?: string): boolean {
   if (!argv || argv.length === 0) return false
   const cmd = argv[0]!.split("/").pop() || argv[0]!
   if (!READ_ONLY_BASH.has(cmd)) return false
+  // Secret files are never auto-allowed, even for otherwise read-only tools.
+  if (argv.slice(1).some((arg) => !arg.startsWith("-") && isProtectedSecretPath(arg))) return false
+  if (WRITES_OUTPUT_FLAG_CMDS.has(cmd) && argv.slice(1).some((arg) => arg === "-o" || arg.startsWith("-o") && /\.\w+$/.test(arg))) {
+    return false
+  }
   if (PATHLESS_READ_ONLY_BASH.has(cmd)) return true
 
   if (cmd === "git") {

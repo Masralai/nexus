@@ -142,11 +142,11 @@ export function CopyButton({
       type="button"
       onClick={copy}
       aria-label={copied ? "Copied to clipboard" : `${label} command`}
-      className={`group relative inline-flex items-center gap-2 border border-[var(--rule-gold)] px-3 py-1.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[#f4f1ea]/75 transition-colors hover:border-[#b8964b] hover:text-[#f4f1ea] ${className}`}
+      className={`group relative inline-flex items-center gap-2 border border-[var(--rule-accent)] px-3 py-1.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[#f4ede0]/75 transition-colors hover:border-[#e0a526] hover:text-[#f4ede0] ${className}`}
     >
       <span className="relative grid h-3 w-3 place-items-center">
         {copied ? (
-          <svg viewBox="0 0 14 14" className="h-3 w-3" fill="none" stroke="#b8964b" strokeWidth="1.6">
+          <svg viewBox="0 0 14 14" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6">
             <path d="M2.5 7.5 5.5 10.5 11.5 3.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         ) : (
