@@ -19,7 +19,7 @@ export function Preloader() {
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || sessionStorage.getItem("nexus:intro") === "1") {
+    if (reduce) {
       setActive(false);
       setDone(true);
       return;
@@ -39,6 +39,7 @@ export function Preloader() {
       const path = el.querySelector<SVGPathElement>(".intro-meander-path");
       const strokes = el.querySelectorAll<SVGPathElement>(".intro-mono path");
       const wordmark = el.querySelector(".intro-wordmark");
+      const center = el.querySelector(".intro-center");
       const left = el.querySelector(".intro-door--l");
       const right = el.querySelector(".intro-door--r");
 
@@ -63,6 +64,10 @@ export function Preloader() {
         tl.to(wordmark, { opacity: 1, letterSpacing: "0.28em", duration: 0.6, ease: "power2.out" }, 0.45);
       }
 
+      if (center) {
+        tl.to(center, { autoAlpha: 0, y: -10, duration: 0.75, ease: "power2.inOut" }, 1.15);
+      }
+
       tl.to([left, right], { xPercent: (i) => (i === 0 ? -101 : 101), duration: 0.95 }, 1.15);
       tl.to(el, { autoAlpha: 0, duration: 0.3 }, 1.9);
 
@@ -70,7 +75,6 @@ export function Preloader() {
 
       function finish() {
         completed = true;
-        sessionStorage.setItem("nexus:intro", "1");
         document.documentElement.style.overflow = "";
         setActive(false);
         setDone(true);
@@ -117,7 +121,7 @@ export function Preloader() {
       <div className="intro-door--l absolute inset-y-0 left-0 w-1/2 bg-[#2b1230]" />
       <div className="intro-door--r absolute inset-y-0 right-0 w-1/2 bg-[#2b1230]" />
 
-      <div className="absolute inset-0 grid place-items-center">
+      <div className="intro-center absolute inset-0 grid place-items-center">
         <div className="flex flex-col items-center gap-6 px-6 text-center">
           <svg
             className="h-10 w-[240px] text-[#e0a526] sm:w-[320px]"
@@ -161,13 +165,6 @@ export function Preloader() {
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={skip}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[#f4ede0]/60 hover:text-[#f4ede0]/80"
-      >
-        Skip intro
-      </button>
     </div>
   );
 }

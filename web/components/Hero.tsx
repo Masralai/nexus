@@ -244,10 +244,6 @@ export function Hero() {
       <div className="container-x relative z-10">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
           <div className="flex flex-col items-start gap-8 pt-6 lg:pt-0">
-            <p className="eyebrow flex items-center gap-3 text-[#e0a526]">
-              <span className="inline-block h-px w-8 bg-[#e0a526]" aria-hidden="true" />
-              Free &amp; open source · BYOK
-            </p>
 
             <h1 className="display display-xl">
               <span className="mask">
