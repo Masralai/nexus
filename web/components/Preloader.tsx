@@ -12,8 +12,8 @@ import { useEffect, useRef, useState } from "react";
  * time with Escape / click / tap.
  */
 export function Preloader() {
-  const [active, setActive] = useState(false);
-  const [done, setDone] = useState(true);
+  const [active, setActive] = useState(true);
+  const [done, setDone] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const timeline = useRef<{ kill: () => void } | null>(null);
 

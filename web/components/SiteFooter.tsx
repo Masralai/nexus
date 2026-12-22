@@ -83,9 +83,9 @@ function GhostWordmark() {
 }
 
 const FOOT_LINKS = [
-  { label: "Docs", href: LINKS.docs },
-  { label: "GitHub", href: LINKS.repo },
-  { label: "Issues", href: LINKS.issues },
+  { label: "Docs", href: LINKS.docs, external: false },
+  { label: "GitHub", href: LINKS.repo, external: true },
+  { label: "Issues", href: LINKS.issues, external: true },
 ];
 
 export function SiteFooter() {
@@ -108,8 +108,8 @@ export function SiteFooter() {
               <a
                 key={l.label}
                 href={l.href}
-                target="_blank"
-                rel="noreferrer"
+                target={l.external ? "_blank" : undefined}
+                rel={l.external ? "noreferrer" : undefined}
                 className="link font-[family-name:var(--font-mono)] text-[10.5px] uppercase tracking-[0.22em]"
               >
                 {l.label}

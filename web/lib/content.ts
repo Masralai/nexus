@@ -15,7 +15,7 @@ export const LINKS = {
   repo: "https://github.com/masralai/nexus",
   install: "https://raw.githubusercontent.com/masralai/nexus/main/scripts/install.sh",
   installPs1: "https://raw.githubusercontent.com/masralai/nexus/main/scripts/install.ps1",
-  docs: "https://github.com/masralai/nexus/blob/main/README.md",
+  docs: "/docs",
   issues: "https://github.com/masralai/nexus/issues",
 };
 
@@ -52,7 +52,7 @@ export const INSTALL_TABS: InstallTab[] = [
 ];
 
 export const NAV_LINKS = [
-  { label: "Docs", href: LINKS.docs, external: true },
+  { label: "Docs", href: LINKS.docs, external: false },
   { label: "GitHub", href: LINKS.repo, external: true },
 ];
 
