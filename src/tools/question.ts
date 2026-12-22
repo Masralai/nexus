@@ -29,7 +29,7 @@ export const question: Tool = {
     },
     required: ["questions"],
   },
-  readonly: false,
+  readonly: true,
   async execute(input, ctx) {
     const { questions } = input as { questions: QuestionPrompt[] }
     if (!Array.isArray(questions) || questions.length === 0) {
