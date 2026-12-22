@@ -10,6 +10,7 @@ import { SessionService, type RuntimeFactory } from "./service"
 import {
   advertisedUrl,
   generateToken,
+  parseAllowedHosts,
   removeServiceInfo,
   resolveRequestBaseUrl,
   SERVER_VERSION,
@@ -88,6 +89,7 @@ export async function startServer(options: StartServerOptions = {}): Promise<Ser
   const token = options.token ?? generateToken()
   const tickets = options.tickets ?? new MemoryPtyTickets()
   const version = options.version ?? SERVER_VERSION
+  const allowedHosts = options.allowedHosts ?? parseAllowedHosts(process.env.NEXUS_ALLOWED_HOSTS)
   const startedAt = new Date().toISOString()
   let url = ""
   let lastRequestUrl: string | undefined
@@ -98,14 +100,14 @@ export async function startServer(options: StartServerOptions = {}): Promise<Ser
     config: options.config,
     defaultCwd,
     tickets,
-    allowedHosts: options.allowedHosts,
+    allowedHosts,
     allowRemoteMcpConfig: options.allowRemoteMcpConfig,
     configPath: options.configPath,
     credentialsPath: options.credentialsPath,
     onRequest: (req) => {
       // Track the address the caller actually reached us on so `/api/info`
       // reports a usable URL behind tunnels and port-forwards.
-      lastRequestUrl = resolveRequestBaseUrl(req, url, options.allowedHosts)
+      lastRequestUrl = resolveRequestBaseUrl(req, url, allowedHosts)
     },
     info: () => ({
       version,

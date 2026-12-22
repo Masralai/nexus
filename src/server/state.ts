@@ -26,6 +26,14 @@ export function serviceInfoPath(dir = defaultStateDir()): string {
   return join(dir, "service.json")
 }
 
+/** Parse a comma-separated allowed-host list; blank entries are ignored. */
+export function parseAllowedHosts(value?: string): string[] {
+  return (value ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean)
+}
+
 export function generateToken(): string {
   return randomBytes(32).toString("base64url")
 }

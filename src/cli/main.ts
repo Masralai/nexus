@@ -84,8 +84,8 @@ switch (cmd) {
       `usage: nexus                    # interactive shell
        nexus run "task" [--model <m>] [--yes] [--format ndjson] [--attach]
        nexus resume <id> [--model <m>] [--yes] [--format ndjson] [--attach]
-       nexus serve [--port N] [--hostname H] [--token T]
-       nexus service start|stop|status|token
+       nexus serve [--port N] [--hostname H] [--token T] [--allow-host H]
+       nexus service start|stop|status|token [--allow-host H]
        nexus export <id> [--format json|markdown] [--out <file>]
        nexus import <export.json>
        nexus revert <id> [--at <message-id>]

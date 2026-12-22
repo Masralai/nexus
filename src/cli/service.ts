@@ -3,6 +3,7 @@ import { join } from "node:path"
 import {
   defaultStateDir,
   discoverService,
+  parseAllowedHosts,
   processAlive,
   removeServiceInfo,
   waitForService,
@@ -25,6 +26,7 @@ export async function startManagedService(opts: {
   port?: number
   hostname?: string
   token?: string
+  allowedHosts?: string[]
 }): Promise<ServiceInfo> {
   const stateDir = opts.stateDir ?? defaultStateDir()
   const existing = discoverService(stateDir)
@@ -34,6 +36,7 @@ export async function startManagedService(opts: {
   if (opts.port !== undefined) extra.push("--port", String(opts.port))
   if (opts.hostname) extra.push("--hostname", opts.hostname)
   if (opts.token) extra.push("--token", opts.token)
+  for (const host of opts.allowedHosts ?? []) extra.push("--allow-host", host)
   const logPath = join(stateDir, "serve.log")
   const out = Bun.file(logPath)
   const child = Bun.spawn(serveArgv(extra), {
@@ -91,11 +94,18 @@ export async function runService(argv: string[]): Promise<number> {
   }
   switch (cmd) {
     case "start": {
+      const allowedHosts: string[] = []
+      for (let i = 0; i < rest.length; i++) {
+        if (rest[i] === "--allow-host" && rest[i + 1]) {
+          allowedHosts.push(...parseAllowedHosts(rest[i + 1]))
+        }
+      }
       const info = await startManagedService({
         stateDir,
         port: take("--port") ? Number(take("--port")) : undefined,
         hostname: take("--hostname"),
         token: take("--token"),
+        ...(allowedHosts.length > 0 ? { allowedHosts } : {}),
       })
       console.log(JSON.stringify({ url: info.url, pid: info.pid, version: info.version }))
       return 0
