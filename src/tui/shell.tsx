@@ -534,8 +534,9 @@ export function Shell({ client }: { client: NexusClient }) {
     })().catch((error) => pushLog(`resume failed: ${briefError(error)}`))
   }
 
-  async function runTurnUi(userText: string, opts: { agent?: ResolvedAgent } = {}) {
+  async function runTurnUi(userText: string, opts: { agent?: ResolvedAgent; model?: string } = {}) {
     const selectedAgent = opts.agent ?? activeAgent ?? undefined
+    const modelOverride = (opts.model ?? selectedAgent?.config.model)?.trim() || undefined
     const agent = selectedAgent
       ? {
           ...(selectedAgent.config.prompt ? { prompt: selectedAgent.config.prompt } : {}),
@@ -546,7 +547,7 @@ export function Shell({ client }: { client: NexusClient }) {
     setMessages((current) => [...current, { role: "user" as const, content: userText }])
     setBusy(true)
     setBusySince(Date.now())
-    setLive(initialTUIState(selectedAgent?.config.model ?? (bootstrap.model !== "?" ? bootstrap.model : "?")))
+    setLive(initialTUIState(modelOverride ?? (bootstrap.model !== "?" ? bootstrap.model : "?")))
     const ac = new AbortController()
     acRef.current = ac
     let sid = sessionRef.current
@@ -554,7 +555,7 @@ export function Shell({ client }: { client: NexusClient }) {
       if (!sid) {
         const session = (await client.createSession({
           cwd: process.cwd(),
-          ...(selectedAgent?.config.model ? { model: selectedAgent.config.model } : {}),
+          ...(modelOverride ? { model: modelOverride } : {}),
         })) as { id: string }
         sid = String(session.id)
         sessionRef.current = sid
@@ -564,6 +565,7 @@ export function Shell({ client }: { client: NexusClient }) {
         text: userText,
         autoApprove: false,
         ...(agent?.mode ?? mode ? { mode: agent?.mode ?? mode } : {}),
+        ...(modelOverride ? { model: modelOverride } : {}),
         ...(activeSkills.length ? { skills: activeSkills } : {}),
         ...(agent ? { agent } : {}),
       })
@@ -688,7 +690,11 @@ export function Shell({ client }: { client: NexusClient }) {
           pushLog(`command /${custom.name} expanded to an empty prompt`)
           return
         }
-        void runTurnUi(text, agent ? { agent } : {})
+        const model = custom.model ?? agent?.config.model
+        void runTurnUi(text, {
+          ...(agent ? { agent } : {}),
+          ...(model ? { model } : {}),
+        })
         return
       }
       void client

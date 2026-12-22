@@ -347,6 +347,7 @@ export class NexusClient {
       images?: unknown[]
       autoApprove?: boolean
       mode?: string
+      model?: string
       skills?: unknown[]
       agent?: { prompt?: string; tools?: string[]; mode?: string }
     },

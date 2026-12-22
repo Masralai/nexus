@@ -1107,6 +1107,7 @@ export function createRouter(options: RouterOptions): (req: Request) => Promise<
       const autoApprove = input.autoApprove === true || input.yes === true
       const modeRaw = stringField(input, "mode", false)
       const mode = modeRaw ? parseMode(modeRaw) : undefined
+      const model = stringField(input, "model", false)
       const skills = input.skills
       if (skills !== undefined && !Array.isArray(skills)) throw badRequest("skills must be an array")
       const agent = input.agent
@@ -1118,6 +1119,7 @@ export function createRouter(options: RouterOptions): (req: Request) => Promise<
         ...(images ? { images: images as ImagePart[] } : {}),
         ...(autoApprove ? { autoApprove: true } : {}),
         ...(mode ? { mode } : {}),
+        ...(model !== undefined ? { model } : {}),
         ...(skills ? { skills: skills as PromptInput["skills"] } : {}),
         ...(agent ? { agent: agent as PromptInput["agent"] } : {}),
       })

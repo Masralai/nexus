@@ -60,6 +60,8 @@ export interface PromptInput {
   images?: ImagePart[]
   autoApprove?: boolean
   mode?: AgentMode
+  /** Per-turn model override; does not mutate the Session's stored model. */
+  model?: string
   skills?: Skill[]
   agent?: { prompt?: string; tools?: string[]; mode?: AgentMode }
 }
@@ -433,6 +435,7 @@ export class SessionService {
   prompt(id: string, input: PromptInput): PromptResult {
     if (!this.store.has(id)) throw notFound(`session ${id} not found`)
     if (!input.text.trim()) throw badRequest("prompt text is required")
+    if (input.model !== undefined && !input.model.trim()) throw badRequest("model must be a non-empty string")
     const message: Message = {
       role: "user",
       content: input.text,
@@ -540,13 +543,14 @@ export class SessionService {
 
   private async execute(id: string, controller: AbortController, input: PromptInput): Promise<void> {
     const loaded = this.store.load(id)
-    const runtime = this.runtime(loaded.meta.cwd, loaded.meta.model)
+    const model = input.model?.trim() || loaded.meta.model
+    const runtime = this.runtime(loaded.meta.cwd, model)
     try {
       const events = runTurn({
         messages: loaded.messages,
         sessionId: id,
         cwd: loaded.meta.cwd,
-        model: loaded.meta.model,
+        model,
         runtime,
         resume: true,
         signal: controller.signal,
