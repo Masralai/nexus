@@ -6,5 +6,8 @@ node_modules/
 dist/
 .cursorrules
 docs/
+# keep the web docs route (source, not generated docs)
+!web/app/docs/
+!web/app/docs/**
 .next/
 *.env

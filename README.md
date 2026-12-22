@@ -80,9 +80,9 @@ nexus --version
 
 ### Without installing
 
+Run from source with Bun:
+
 ```bash
-bunx --package masralai/nexus nexus --help
-# or from source
 git clone https://github.com/masralai/nexus
 cd nexus
 bun install

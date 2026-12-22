@@ -27,7 +27,7 @@ try {
   $ChecksumsPath = Join-Path $BinDir "checksums.txt"
   Invoke-WebRequest -Uri $ChecksumsUrl -OutFile $ChecksumsPath -UseBasicParsing
 } catch {
-  Write-Error "download failed: $_`nURL: $Url`nTip: no Release assets yet (need $Asset and checksums.txt). Use: bunx --package masralai/nexus nexus"
+  Write-Error "download failed: $_`nURL: $Url`nTip: no Release assets yet (need $Asset and checksums.txt). Run from source: https://github.com/$Repo#without-installing"
   exit 1
 }
 
